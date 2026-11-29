@@ -14,8 +14,27 @@
 
 # Authors: liubang (it.liubang@gmail.com)
 
-FROM --platform=$TARGETPLATFORM liubang/neovim:latest AS builder
-FROM --platform=$TARGETPLATFORM ubuntu:latest
+ARG NVIM_VERSION=0.12.6
+
+FROM --platform=$TARGETPLATFORM ubuntu:24.04 AS neovim
+ARG TARGETARCH
+ARG NVIM_VERSION
+
+RUN apt-get update && \
+    apt-get install --no-install-recommends -y ca-certificates curl && \
+    case "$TARGETARCH" in \
+      amd64) nvim_arch=x86_64; checksum=474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87 ;; \
+      arm64) nvim_arch=arm64; checksum=8f1f64a0bdb97247034038c3823c6cbad5bdf9ecd5751b85494b71c3ee04c815 ;; \
+      *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
+    esac && \
+    curl -fsSL "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-${nvim_arch}.tar.gz" -o /tmp/nvim.tar.gz && \
+    echo "${checksum}  /tmp/nvim.tar.gz" | sha256sum -c - && \
+    mkdir -p /opt/app && \
+    tar -xzf /tmp/nvim.tar.gz -C /opt/app && \
+    mv "/opt/app/nvim-linux-${nvim_arch}" /opt/app/nvim && \
+    rm -rf /tmp/nvim.tar.gz /var/lib/apt/lists/*
+
+FROM --platform=$TARGETPLATFORM ubuntu:24.04
 
 ARG BUILDARCH
 
@@ -43,7 +62,7 @@ RUN apt update &&                          \
     rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /opt/app
-COPY --from=builder /opt/app/nvim /opt/app/nvim
+COPY --from=neovim /opt/app/nvim /opt/app/nvim
 
 ENV HOME=/home/neovim
 
