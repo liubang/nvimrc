@@ -23,7 +23,7 @@ return {
       bzl = { "buildifier" },
       yaml = { "actionlint" },
     }
-    vim.api.nvim_create_autocmd({ "BufWritePost", "BufReadPost", "InsertLeave" }, {
+    vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost" }, {
       group = vim.api.nvim_create_augroup("NvimLint", { clear = true }),
       callback = function(event)
         if vim.bo[event.buf].filetype == "yaml" then

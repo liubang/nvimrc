@@ -57,8 +57,13 @@ local keymaps = function()
   do
     group = "Plugins"
     Util.foreach(core.plugins, function(_, plugin)
-      if type(plugin.keys) == "table" then
-        for _, key in ipairs(plugin.keys or {}) do
+      local plugin_keys = plugin.keys
+      if type(plugin_keys) == "function" then
+        local ok, resolved = pcall(plugin_keys, plugin, {})
+        plugin_keys = ok and resolved or nil
+      end
+      if type(plugin_keys) == "table" then
+        for _, key in ipairs(plugin_keys) do
           if type(key) == "table" and key.desc then
             local desc = key.desc or ""
             desc = ("[%s](%s)"):format(plugin.name, plugin.url) .. " " .. desc
@@ -100,7 +105,7 @@ local keymaps = function()
   return { content = table.concat(lines, "\n") }
 end
 
---- update README.md file
+--- update README.md in the configuration root
 local update = function()
   local data = {
     keymaps = keymaps(),
@@ -108,7 +113,7 @@ local update = function()
       content = Docs.plugins(core.plugins).content,
     },
   }
-  Docs.save(data)
+  Docs.save(data, root .. "/README.md")
 end
 
 return {

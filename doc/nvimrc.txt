@@ -1,5 +1,5 @@
 *nvimrc.txt*
-                         For Neovim >= 0.11.0    Last change: 2026 November 07
+                         For Neovim >= 0.12.0    Last change: 2026 November 29
 
 ==============================================================================
 Table of Contents                                   *nvimrc-table-of-contents*
@@ -25,12 +25,12 @@ goals:
 - Fast startup and responsive editing.
 - Sensible defaults that work out of the box.
 - A modern Lua-first configuration built on top of `lazy.nvim`.
-- Useful tooling for real projects, including LSP, Telescope, Git, debugging, Markdown, Java, and Bazel workflows.
+- Useful tooling for real projects, including LSP, Snacks pickers, Git, Markdown, Java, LaTeX, and Bazel workflows.
 - Auto-generated documentation for keymaps and installed plugins so the README stays in sync with the config.
 
-Startup time is typically under **30 ms** on a modern machine. That number
-depends on your hardware, filesystem, and plugin state. The original
-measurements were taken with rhysd/vim-startuptime
+Startup time is typically in the **30-50 ms** range on a modern machine after
+the one-time syntax cache has been generated. Actual timing depends on your
+hardware, filesystem, and plugin state. Measurements can be taken with rhysd/vim-startuptime
 <https://github.com/rhysd/vim-startuptime>.
 
 
@@ -50,15 +50,15 @@ REQUIREMENTS                                             *nvimrc-requirements*
 
 Required:
 
-- Neovim >= **0.11.0** with **LuaJIT**
+- Neovim >= **0.12.0** with **LuaJIT**
 - Git >= **2.19.0** for partial clone support
 - A Nerd Font <https://www.nerdfonts.com/>
 
 Recommended:
 
 - `ripgrep` for fast project search
-- `fd` for better file discovery in Telescope pickers
-- Language-specific tools you already use locally, such as LSP servers, formatters, DAP adapters, Java runtimes, or Bazel
+- `fd` for faster file discovery in Snacks pickers
+- Language-specific tools you already use locally, such as LSP servers, formatters, Java runtimes, or Bazel
 
 
 QUICK START                                               *nvimrc-quick-start*
@@ -103,12 +103,11 @@ On first launch, `lazy.nvim` will install the configured plugins automatically.
 
 WHAT YOU GET                                             *nvimrc-what-you-get*
 
-- Editor UX: bufferline, statusline, file explorers, surrounding/comment helpers, and smooth motion/navigation improvements.
-- Project navigation: Telescope, live grep, recent files, task pickers, and outline views.
+- Editor UX: statusline, tabline, file explorer, surrounding/comment helpers, and accelerated navigation.
+- Project navigation: Snacks pickers for files, buffers, live grep, recent files, Git, tasks, and diagnostics.
 - Coding support: Treesitter, LSP, completion, snippets, formatting, and diagnostics.
 - Git workflow: signs, blame, diff views, and buffer-aware navigation.
-- Debugging: `nvim-dap` with keymaps for breakpoints, stepping, REPL, and widgets.
-- Language extras: dedicated support for Java, Markdown, LaTeX, and a few personal productivity plugins.
+- Language extras: dedicated support for Java, Markdown preview, LaTeX, TLA+, Bazel, and custom file types.
 
 
 SCREENSHOTS                                               *nvimrc-screenshots*
@@ -177,15 +176,17 @@ KEYMAPS                                                       *nvimrc-keymaps*
 
   <C-Right>    Increase window width                                   n
 
+  <Leader>?    KeyFinder                                               n
+
   j            Accelerated j                                           n, x, o
 
   k            Accelerated k                                           n, x, o
 
-  <C-b>        asynctasks.vim Build current file                       n
+  <Leader>tb   asynctasks.vim Build current file                       n
 
-  <C-r>        asynctasks.vim Run current file                         n
+  <Leader>tr   asynctasks.vim Run current file                         n
 
-  <C-x>        asynctasks.vim Build and run current file               n
+  <Leader>tx   asynctasks.vim Build and run current file               n
 
   <Leader>fm   conform.nvim Format buffer                              n, v
 
@@ -196,6 +197,8 @@ KEYMAPS                                                       *nvimrc-keymaps*
   r            flash.nvim Remote Flash                                 o
 
   R            flash.nvim Treesitter Search                            o, x
+
+  <Leader>mp   folio.nvim Markdown Preview                             n
 
   ]h           gitsigns.nvim Next hunk                                 n
 
@@ -219,9 +222,21 @@ KEYMAPS                                                       *nvimrc-keymaps*
 
   <leader>fT   mini.files Toggle mini.files (cwd)                      n
 
-  <Leader>tl   outline.nvim Open or close the outline window           n
+  gsa          mini.surround Add surrounding                           n, v
 
-  <Leader>mp   peek.nvim Markdown Preview                              n
+  gsd          mini.surround Delete surrounding                        n
+
+  gsf          mini.surround Find right surrounding                    n
+
+  gsF          mini.surround Find left surrounding                     n
+
+  gsh          mini.surround Highlight surrounding                     n
+
+  gsr          mini.surround Replace surrounding                       n
+
+  gsn          mini.surround Update MiniSurround.config.n_lines        n
+
+  <Leader>tl   outline.nvim Open or close the outline window           n
 
   <Leader>ff   snacks.nvim Find files                                  n
 
@@ -247,6 +262,8 @@ KEYMAPS                                                       *nvimrc-keymaps*
 
   <Leader>sb   snacks.nvim Buffer lines                                n
 
+  <Leader>sk   snacks.nvim Search keymaps                              n
+
   <Leader>gf   snacks.nvim Git files                                   n
 
   <Leader>gs   snacks.nvim Git status                                  n
@@ -259,13 +276,15 @@ KEYMAPS                                                       *nvimrc-keymaps*
 
   <Leader>gv   snacks.nvim Git diff (hunks)                            n
 
-  <Leader>gb   snacks.nvim Git branches                                n
+  <Leader>gb   snacks.nvim Git blame (current line)                    n
+
+  <Leader>gB   snacks.nvim Git branches                                n
 
   <C-t>        toggleterm.nvim Toggle terminal                         n
 
-  <C-v>        tree-sitter-manager.nvim Treesitter Increment Selection n
+  <Leader>i    tree-sitter-manager.nvim Treesitter Increment Selection n, x
 
-  V            tree-sitter-manager.nvim Treesitter Decrement Selection x
+  <Leader>I    tree-sitter-manager.nvim Treesitter Decrement Selection x
 
   <leader>vv   venn.nvim Toggle draw box                               n
   ------------------------------------------------------------------------------
@@ -281,6 +300,7 @@ PLUGINS                                                       *nvimrc-plugins*
 - everforest <https://github.com/sainnhe/everforest>
 - fidget.nvim <https://github.com/j-hui/fidget.nvim>
 - flash.nvim <https://github.com/folke/flash.nvim>
+- folio.nvim <https://github.com/liubang/folio.nvim>
 - friendly-snippets <https://github.com/rafamadriz/friendly-snippets>
 - gitsigns.nvim <https://github.com/lewis6991/gitsigns.nvim>
 - grug-far.nvim <https://github.com/MagicDuck/grug-far.nvim>
@@ -308,12 +328,10 @@ PLUGINS                                                       *nvimrc-plugins*
 - nvim-navic <https://github.com/SmiteshP/nvim-navic>
 - nvim-nio <https://github.com/nvim-neotest/nvim-nio>
 - outline.nvim <https://github.com/hedyhli/outline.nvim>
-- peek.nvim <https://github.com/toppair/peek.nvim>
 - plenary.nvim <https://github.com/nvim-lua/plenary.nvim>
 - schemastore.nvim <https://github.com/b0o/schemastore.nvim>
 - snacks.nvim <https://github.com/folke/snacks.nvim>
 - spring-boot.nvim <https://github.com/JavaHello/spring-boot.nvim>
-- tla.nvim <https://github.com/liubang/tla.nvim>
 - toggleterm.nvim <https://github.com/akinsho/toggleterm.nvim>
 - tree-sitter-manager.nvim <https://github.com/romus204/tree-sitter-manager.nvim>
 - venn.nvim <https://github.com/jbyuki/venn.nvim>

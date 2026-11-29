@@ -123,7 +123,10 @@ function M.install()
       vim.notify("[TLA+] Downloading tla2tools.jar...", vim.log.levels.INFO)
       local fd, tmp, err = vim.uv.fs_mkstemp(jar .. ".tmp.XXXXXX")
       if not fd then
-        vim.notify(("[TLA+] Failed to create temporary download: %s"):format(err or "unknown error"), vim.log.levels.ERROR)
+        vim.notify(
+          ("[TLA+] Failed to create temporary download: %s"):format(err or "unknown error"),
+          vim.log.levels.ERROR
+        )
         return
       end
       vim.uv.fs_close(fd)

@@ -89,6 +89,63 @@ describe("plugin regressions", function()
     assert.is_nil(values.gruvbox_plugin_hi_groups)
   end)
 
+  it("writes generated docs to the configuration root", function()
+    local saved_path
+    local previous_doc = package.loaded["venux.utils.doc"]
+    package.loaded["venux.utils.doc"] = nil
+
+    with_modules({
+      ["lazy.docs"] = {
+        plugins = function()
+          return { content = "" }
+        end,
+        save = function(_, path)
+          saved_path = path
+        end,
+      },
+      ["lazy.util"] = { foreach = function() end },
+      ["lazy.core.plugin"] = {
+        Spec = {
+          new = function()
+            return { plugins = {} }
+          end,
+        },
+      },
+    }, function()
+      vim.g.mapleader = " "
+      require("venux.utils.doc").update()
+    end)
+
+    package.loaded["venux.utils.doc"] = previous_doc
+    assert.are.same(vim.fn.getcwd() .. "/README.md", saved_path)
+  end)
+
+  it("does not run external linters on every InsertLeave", function()
+    local original_create_autocmd = vim.api.nvim_create_autocmd
+    local events
+    vim.api.nvim_create_autocmd = function(received_events)
+      events = received_events
+      return 1
+    end
+
+    local ok, err = pcall(function()
+      with_modules({
+        lint = {
+          linters_by_ft = {},
+          try_lint = function() end,
+        },
+      }, function()
+        load_spec("lua/plugins/lint.lua").config()
+      end)
+    end)
+    vim.api.nvim_create_autocmd = original_create_autocmd
+    if not ok then
+      error(err)
+    end
+
+    assert.are.same({ "BufReadPost", "BufWritePost" }, events)
+  end)
+
   it("keeps the default gitignore filetype detection", function()
     load_spec("after/ftdetect/init.lua")
     assert.are_not.same("gitconfig", vim.filetype.match({ filename = ".gitignore" }))

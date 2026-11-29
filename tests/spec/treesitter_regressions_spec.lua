@@ -120,9 +120,6 @@ describe("treesitter regressions", function()
       "regex",
       "tlaplus",
     }, spec.opts.ensure_installed)
-    assert.are.same(
-      { "c", "lua", "vim", "vimdoc", "query", "markdown", "markdown_inline" },
-      spec.opts.noauto_install
-    )
+    assert.are.same({ "c", "lua", "vim", "vimdoc", "query", "markdown", "markdown_inline" }, spec.opts.noauto_install)
   end)
 end)

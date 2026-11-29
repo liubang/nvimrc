@@ -104,7 +104,7 @@ describe("LSP server settings regressions", function()
     local gopls = config.settings.gopls
 
     assert.is_true(vim.tbl_contains(config.filetypes, "gowork"))
-    assert.is_nil(gopls.analyses.useany)
+    assert.is_nil(gopls.analyses)
     assert.is_nil(gopls.codelenses.gc_details)
     assert.is_nil(gopls.codelenses.run_vulncheck_exp)
     assert.is_nil(gopls.completeUnimported)

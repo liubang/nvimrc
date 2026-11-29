@@ -2,7 +2,7 @@
 
 <div align="center"><p>
     <a href="https://github.com/neovim/neovim">
-        <img src="https://img.shields.io/badge/Neovim-0.11.6-blueviolet.svg?style=flat-square&logo=Neovim&color=90E59A&logoColor=white" alt="Neovim"/>
+        <img src="https://img.shields.io/badge/Neovim-0.12.6-blueviolet.svg?style=flat-square&logo=Neovim&color=90E59A&logoColor=white" alt="Neovim"/>
     </a>
     <a href="https://github.com/liubang/nvimrc/actions">
         <img src="https://img.shields.io/github/actions/workflow/status/liubang/nvimrc/ci.yml?style=flat-square&branch=main" alt="Build" />
@@ -14,7 +14,7 @@
         <img src="https://img.shields.io/github/v/release/liubang/nvimrc?style=flat-square" alt="Release" />
     </a>
     <a href="https://github.com/liubang/nvimrc/blob/main/LICENSE">
-        <img src="https://img.shields.io/github/license/liubang/nvimrc?style=flat-square&logo=MIT&label=License" alt="License"/>
+        <img src="https://img.shields.io/github/license/liubang/nvimrc?style=flat-square&logo=apache&label=License" alt="License"/>
     </a>
 </p></div>
 
@@ -29,10 +29,10 @@ This repository contains my personal Neovim configuration, shaped around a few g
 - Fast startup and responsive editing.
 - Sensible defaults that work out of the box.
 - A modern Lua-first configuration built on top of `lazy.nvim`.
-- Useful tooling for real projects, including LSP, Telescope, Git, debugging, Markdown, Java, and Bazel workflows.
+- Useful tooling for real projects, including LSP, Snacks pickers, Git, Markdown, Java, LaTeX, and Bazel workflows.
 - Auto-generated documentation for keymaps and installed plugins so the README stays in sync with the config.
 
-Startup time is typically under **30 ms** on a modern machine. That number depends on your hardware, filesystem, and plugin state. The original measurements were taken with [rhysd/vim-startuptime](https://github.com/rhysd/vim-startuptime).
+Startup time is typically in the **30–50 ms** range on a modern machine after the one-time syntax cache has been generated. Actual timing depends on hardware, filesystem, and plugin state. Measurements can be taken with [rhysd/vim-startuptime](https://github.com/rhysd/vim-startuptime).
 
 ## Table of Contents
 
@@ -49,15 +49,15 @@ Startup time is typically under **30 ms** on a modern machine. That number depen
 
 Required:
 
-- Neovim >= **0.11.0** with **LuaJIT**
+- Neovim >= **0.12.0** with **LuaJIT**
 - Git >= **2.19.0** for partial clone support
 - A [Nerd Font](https://www.nerdfonts.com/)
 
 Recommended:
 
 - `ripgrep` for fast project search
-- `fd` for better file discovery in Telescope pickers
-- Language-specific tools you already use locally, such as LSP servers, formatters, DAP adapters, Java runtimes, or Bazel
+- `fd` for faster file discovery in Snacks pickers
+- Language-specific tools you already use locally, such as LSP servers, formatters, Java runtimes, or Bazel
 
 ## Quick Start
 
@@ -96,12 +96,11 @@ On first launch, `lazy.nvim` will install the configured plugins automatically.
 
 ## What You Get
 
-- Editor UX: bufferline, statusline, file explorers, surrounding/comment helpers, and smooth motion/navigation improvements.
-- Project navigation: Telescope, live grep, recent files, task pickers, and outline views.
+- Editor UX: statusline, tabline, file explorer, surrounding/comment helpers, and accelerated navigation.
+- Project navigation: Snacks pickers for files, buffers, live grep, recent files, Git, tasks, and diagnostics.
 - Coding support: Treesitter, LSP, completion, snippets, formatting, and diagnostics.
 - Git workflow: signs, blame, diff views, and buffer-aware navigation.
-- Debugging: `nvim-dap` with keymaps for breakpoints, stepping, REPL, and widgets.
-- Language extras: dedicated support for Java, Markdown, LaTeX, and a few personal productivity plugins.
+- Language extras: dedicated support for Java, Markdown preview, LaTeX, TLA+, Bazel, and custom file types.
 
 ## Screenshots
 
@@ -111,84 +110,94 @@ On first launch, `lazy.nvim` will install the configured plugins automatically.
 
 ## Notes
 
-The `Keymaps` and `Plugins` sections below are generated from the actual configuration, which helps keep the documentation accurate as the setup evolves.
+The `Keymaps` and `Plugins` sections below are generated from the actual configuration. Run `:DocUpdate` after changing plugin specs or keymaps; it always writes `README.md` in the configuration root.
 
 ## Keymaps
 
 <!-- keymaps:start -->
 
-| Key          | Description                                                                                                         | Mode                |
-| ------------ | ------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `n`          | Next search result                                                                                                  | **n**, **x**, **o** |
-| `N`          | Previous search result                                                                                              | **n**, **x**, **o** |
-| `<S-j>`      | Move lines down                                                                                                     | **n**, **x**        |
-| `<S-k>`      | Move lines up                                                                                                       | **n**, **x**        |
-| `<Esc><Esc>` | Clear hlsearch                                                                                                      | **n**               |
-| `/`          | Search in visually selected region                                                                                  | **x**               |
-| `<`          | Keep the visually selected area when indenting                                                                      | **x**               |
-| `>`          | Keep the visually selected area when indenting                                                                      | **x**               |
-| `p`          | Replace the selection without overwriting the default register                                                      | **x**               |
-| `<Leader>bp` | Previous                                                                                                            | **n**               |
-| `<Leader>bn` | Next                                                                                                                | **n**               |
-| `<Leader>bf` | First                                                                                                               | **n**               |
-| `<Leader>bl` | Last                                                                                                                | **n**               |
-| `<Leader>ww` | Toggle between open windows                                                                                         | **n**               |
-| `<leader>wd` | Delete window                                                                                                       | **n**               |
-| `<Leader>wh` | Move to the left window                                                                                             | **n**               |
-| `<Leader>wl` | Move to the right window                                                                                            | **n**               |
-| `<Leader>wj` | Move to the bottom window                                                                                           | **n**               |
-| `<Leader>wk` | Move to the top window                                                                                              | **n**               |
-| `<Leader>ws` | Split window horizontally                                                                                           | **n**               |
-| `<Leader>wv` | Split window vertically                                                                                             | **n**               |
-| `<C-Up>`     | Increase window height                                                                                              | **n**               |
-| `<C-Down>`   | Decrease window height                                                                                              | **n**               |
-| `<C-Left>`   | Decrease window width                                                                                               | **n**               |
-| `<C-Right>`  | Increase window width                                                                                               | **n**               |
-| `j`          | Accelerated j                                                                                                       | **n**, **x**, **o** |
-| `k`          | Accelerated k                                                                                                       | **n**, **x**, **o** |
-| `<C-b>`      | [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim.git) Build current file                              | **n**               |
-| `<C-r>`      | [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim.git) Run current file                                | **n**               |
-| `<C-x>`      | [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim.git) Build and run current file                      | **n**               |
-| `<Leader>fm` | [conform.nvim](https://github.com/stevearc/conform.nvim.git) Format buffer                                          | **n**, **v**        |
-| `s`          | [flash.nvim](https://github.com/folke/flash.nvim.git) Flash                                                         | **n**, **x**, **o** |
-| `S`          | [flash.nvim](https://github.com/folke/flash.nvim.git) Flash Treesitter                                              | **n**, **x**, **o** |
-| `r`          | [flash.nvim](https://github.com/folke/flash.nvim.git) Remote Flash                                                  | **o**               |
-| `R`          | [flash.nvim](https://github.com/folke/flash.nvim.git) Treesitter Search                                             | **o**, **x**        |
-| `]h`         | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim.git) Next hunk                                           | **n**               |
-| `[h`         | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim.git) Prev hunk                                           | **n**               |
-| `<Leader>hs` | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim.git) Stage the hunk at the cursor position               | **n**               |
-| `<Leader>hr` | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim.git) Reset the lines of the hunk at the cursor position  | **n**               |
-| `<leader>sr` | [grug-far.nvim](https://github.com/MagicDuck/grug-far.nvim.git) Search and Replace                                  | **n**, **v**        |
-| `gc`         | [mini.comment](https://github.com/nvim-mini/mini.comment.git) Toggle line comment                                   | **n**, **x**        |
-| `gcc`        | [mini.comment](https://github.com/nvim-mini/mini.comment.git) Toggle line comment                                   | **n**               |
-| `-`          | [mini.files](https://github.com/nvim-mini/mini.files.git) Open mini.files (parent directory)                        | **n**               |
-| `<leader>ft` | [mini.files](https://github.com/nvim-mini/mini.files.git) Toggle mini.files (Directory of Current File)             | **n**               |
-| `<leader>fT` | [mini.files](https://github.com/nvim-mini/mini.files.git) Toggle mini.files (cwd)                                   | **n**               |
-| `<Leader>tl` | [outline.nvim](https://github.com/hedyhli/outline.nvim.git) Open or close the outline window                        | **n**               |
-| `<Leader>mp` | [peek.nvim](https://github.com/toppair/peek.nvim.git) Markdown Preview                                              | **n**               |
-| `<Leader>ff` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Find files                                                  | **n**               |
-| `<Leader>rf` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Recent files                                                | **n**               |
-| `<Leader>ag` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Live grep in files                                          | **n**               |
-| `<Leader>Ag` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Search for string under cursor                              | **n**, **x**        |
-| `<Leader>bb` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) List open buffers                                           | **n**               |
-| `<leader>bd` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Delete buffer                                               | **n**               |
-| `<leader>bD` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Delete buffer (force)                                       | **n**               |
-| `<Leader>br` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Bazel run                                                   | **n**               |
-| `<Leader>bt` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Bazel test                                                  | **n**               |
-| `<Leader>bs` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Bazel build                                                 | **n**               |
-| `<Leader>ts` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) AsyncTasks                                                  | **n**               |
-| `<Leader>sb` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Buffer lines                                                | **n**               |
-| `<Leader>gf` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git files                                                   | **n**               |
-| `<Leader>gs` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git status                                                  | **n**               |
-| `<Leader>gl` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git log                                                     | **n**               |
-| `<Leader>gL` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git log (current file)                                      | **n**               |
-| `<Leader>gh` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git log (current line)                                      | **n**               |
-| `<Leader>gv` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git diff (hunks)                                            | **n**               |
-| `<Leader>gb` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git branches                                                | **n**               |
-| `<C-t>`      | [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim.git) Toggle terminal                                   | **n**               |
-| `<C-v>`      | [tree-sitter-manager.nvim](https://github.com/romus204/tree-sitter-manager.nvim.git) Treesitter Increment Selection | **n**               |
-| `V`          | [tree-sitter-manager.nvim](https://github.com/romus204/tree-sitter-manager.nvim.git) Treesitter Decrement Selection | **x**               |
-| `<leader>vv` | [venn.nvim](https://github.com/jbyuki/venn.nvim.git) Toggle draw box                                                | **n**               |
+| Key | Description | Mode |
+| --- | --- | --- |
+| ``n`` | Next search result | **n**, **x**, **o** |
+| ``N`` | Previous search result | **n**, **x**, **o** |
+| ``<S-j>`` | Move lines down | **n**, **x** |
+| ``<S-k>`` | Move lines up | **n**, **x** |
+| ``<Esc><Esc>`` | Clear hlsearch | **n** |
+| ``/`` | Search in visually selected region | **x** |
+| ``<`` | Keep the visually selected area when indenting | **x** |
+| ``>`` | Keep the visually selected area when indenting | **x** |
+| ``p`` | Replace the selection without overwriting the default register | **x** |
+| ``<Leader>bp`` | Previous | **n** |
+| ``<Leader>bn`` | Next | **n** |
+| ``<Leader>bf`` | First | **n** |
+| ``<Leader>bl`` | Last | **n** |
+| ``<Leader>ww`` | Toggle between open windows | **n** |
+| ``<leader>wd`` | Delete window | **n** |
+| ``<Leader>wh`` | Move to the left window | **n** |
+| ``<Leader>wl`` | Move to the right window | **n** |
+| ``<Leader>wj`` | Move to the bottom window | **n** |
+| ``<Leader>wk`` | Move to the top window | **n** |
+| ``<Leader>ws`` | Split window horizontally | **n** |
+| ``<Leader>wv`` | Split window vertically | **n** |
+| ``<C-Up>`` | Increase window height | **n** |
+| ``<C-Down>`` | Decrease window height | **n** |
+| ``<C-Left>`` | Decrease window width | **n** |
+| ``<C-Right>`` | Increase window width | **n** |
+| ``<Leader>?`` | KeyFinder | **n** |
+| ``j`` | Accelerated j | **n**, **x**, **o** |
+| ``k`` | Accelerated k | **n**, **x**, **o** |
+| ``<Leader>tb`` | [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim.git) Build current file | **n** |
+| ``<Leader>tr`` | [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim.git) Run current file | **n** |
+| ``<Leader>tx`` | [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim.git) Build and run current file | **n** |
+| ``<Leader>fm`` | [conform.nvim](https://github.com/stevearc/conform.nvim.git) Format buffer | **n**, **v** |
+| ``s`` | [flash.nvim](https://github.com/folke/flash.nvim.git) Flash | **n**, **x**, **o** |
+| ``S`` | [flash.nvim](https://github.com/folke/flash.nvim.git) Flash Treesitter | **n**, **x**, **o** |
+| ``r`` | [flash.nvim](https://github.com/folke/flash.nvim.git) Remote Flash | **o** |
+| ``R`` | [flash.nvim](https://github.com/folke/flash.nvim.git) Treesitter Search | **o**, **x** |
+| ``<Leader>mp`` | [folio.nvim](https://github.com/liubang/folio.nvim.git) Markdown Preview | **n** |
+| ``]h`` | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim.git) Next hunk | **n** |
+| ``[h`` | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim.git) Prev hunk | **n** |
+| ``<Leader>hs`` | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim.git) Stage the hunk at the cursor position | **n** |
+| ``<Leader>hr`` | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim.git) Reset the lines of the hunk at the cursor position | **n** |
+| ``<leader>sr`` | [grug-far.nvim](https://github.com/MagicDuck/grug-far.nvim.git) Search and Replace | **n**, **v** |
+| ``gc`` | [mini.comment](https://github.com/nvim-mini/mini.comment.git) Toggle line comment | **n**, **x** |
+| ``gcc`` | [mini.comment](https://github.com/nvim-mini/mini.comment.git) Toggle line comment | **n** |
+| ``-`` | [mini.files](https://github.com/nvim-mini/mini.files.git) Open mini.files (parent directory) | **n** |
+| ``<leader>ft`` | [mini.files](https://github.com/nvim-mini/mini.files.git) Toggle mini.files (Directory of Current File) | **n** |
+| ``<leader>fT`` | [mini.files](https://github.com/nvim-mini/mini.files.git) Toggle mini.files (cwd) | **n** |
+| ``gsa`` | [mini.surround](https://github.com/nvim-mini/mini.surround.git) Add surrounding | **n**, **v** |
+| ``gsd`` | [mini.surround](https://github.com/nvim-mini/mini.surround.git) Delete surrounding | **n** |
+| ``gsf`` | [mini.surround](https://github.com/nvim-mini/mini.surround.git) Find right surrounding | **n** |
+| ``gsF`` | [mini.surround](https://github.com/nvim-mini/mini.surround.git) Find left surrounding | **n** |
+| ``gsh`` | [mini.surround](https://github.com/nvim-mini/mini.surround.git) Highlight surrounding | **n** |
+| ``gsr`` | [mini.surround](https://github.com/nvim-mini/mini.surround.git) Replace surrounding | **n** |
+| ``gsn`` | [mini.surround](https://github.com/nvim-mini/mini.surround.git) Update `MiniSurround.config.n_lines` | **n** |
+| ``<Leader>tl`` | [outline.nvim](https://github.com/hedyhli/outline.nvim.git) Open or close the outline window | **n** |
+| ``<Leader>ff`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Find files | **n** |
+| ``<Leader>rf`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Recent files | **n** |
+| ``<Leader>ag`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Live grep in files | **n** |
+| ``<Leader>Ag`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Search for string under cursor | **n**, **x** |
+| ``<Leader>bb`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) List open buffers | **n** |
+| ``<leader>bd`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Delete buffer | **n** |
+| ``<leader>bD`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Delete buffer (force) | **n** |
+| ``<Leader>br`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Bazel run | **n** |
+| ``<Leader>bt`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Bazel test | **n** |
+| ``<Leader>bs`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Bazel build | **n** |
+| ``<Leader>ts`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) AsyncTasks | **n** |
+| ``<Leader>sb`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Buffer lines | **n** |
+| ``<Leader>sk`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Search keymaps | **n** |
+| ``<Leader>gf`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git files | **n** |
+| ``<Leader>gs`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git status | **n** |
+| ``<Leader>gl`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git log | **n** |
+| ``<Leader>gL`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git log (current file) | **n** |
+| ``<Leader>gh`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git log (current line) | **n** |
+| ``<Leader>gv`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git diff (hunks) | **n** |
+| ``<Leader>gb`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git blame (current line) | **n** |
+| ``<Leader>gB`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git branches | **n** |
+| ``<C-t>`` | [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim.git) Toggle terminal | **n** |
+| ``<Leader>i`` | [tree-sitter-manager.nvim](https://github.com/romus204/tree-sitter-manager.nvim.git) Treesitter Increment Selection | **n**, **x** |
+| ``<Leader>I`` | [tree-sitter-manager.nvim](https://github.com/romus204/tree-sitter-manager.nvim.git) Treesitter Decrement Selection | **x** |
+| ``<leader>vv`` | [venn.nvim](https://github.com/jbyuki/venn.nvim.git) Toggle draw box | **n** |
 
 <!-- keymaps:end -->
 
@@ -205,6 +214,7 @@ The `Keymaps` and `Plugins` sections below are generated from the actual configu
 - [everforest](https://github.com/sainnhe/everforest)
 - [fidget.nvim](https://github.com/j-hui/fidget.nvim)
 - [flash.nvim](https://github.com/folke/flash.nvim)
+- [folio.nvim](https://github.com/liubang/folio.nvim)
 - [friendly-snippets](https://github.com/rafamadriz/friendly-snippets)
 - [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim)
 - [grug-far.nvim](https://github.com/MagicDuck/grug-far.nvim)
@@ -232,12 +242,10 @@ The `Keymaps` and `Plugins` sections below are generated from the actual configu
 - [nvim-navic](https://github.com/SmiteshP/nvim-navic)
 - [nvim-nio](https://github.com/nvim-neotest/nvim-nio)
 - [outline.nvim](https://github.com/hedyhli/outline.nvim)
-- [peek.nvim](https://github.com/toppair/peek.nvim)
 - [plenary.nvim](https://github.com/nvim-lua/plenary.nvim)
 - [schemastore.nvim](https://github.com/b0o/schemastore.nvim)
 - [snacks.nvim](https://github.com/folke/snacks.nvim)
 - [spring-boot.nvim](https://github.com/JavaHello/spring-boot.nvim)
-- [tla.nvim](https://github.com/liubang/tla.nvim)
 - [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim)
 - [tree-sitter-manager.nvim](https://github.com/romus204/tree-sitter-manager.nvim)
 - [venn.nvim](https://github.com/jbyuki/venn.nvim)
