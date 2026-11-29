@@ -28,10 +28,10 @@ goals:
 - Useful tooling for real projects, including LSP, Snacks pickers, Git, Markdown, Java, LaTeX, and Bazel workflows.
 - Auto-generated documentation for keymaps and installed plugins so the README stays in sync with the config.
 
-Startup time is typically in the **30-50 ms** range on a modern machine after
-the one-time syntax cache has been generated. Actual timing depends on your
-hardware, filesystem, and plugin state. Measurements can be taken with rhysd/vim-startuptime
-<https://github.com/rhysd/vim-startuptime>.
+Startup time is typically in the **30–50 ms** range on a modern machine after
+the one-time syntax cache has been generated. Actual timing depends on
+hardware, filesystem, and plugin state. Measurements can be taken with
+rhysd/vim-startuptime <https://github.com/rhysd/vim-startuptime>.
 
 
 TABLE OF CONTENTS                                   *nvimrc-table-of-contents*
@@ -116,178 +116,210 @@ SCREENSHOTS                                               *nvimrc-screenshots*
 NOTES                                                           *nvimrc-notes*
 
 The `Keymaps` and `Plugins` sections below are generated from the actual
-configuration, which helps keep the documentation accurate as the setup
-evolves.
+configuration. Run `:DocUpdate` after changing plugin specs or keymaps; it
+always writes `README.md` in the configuration root.
 
 
 KEYMAPS                                                       *nvimrc-keymaps*
 
-  ------------------------------------------------------------------------------
-  Key          Description                                             Mode
-  ------------ ------------------------------------------------------- ---------
-  n            Next search result                                      n, x, o
+  -----------------------------------------------------------------------------
+  Key                     Description                   Mode
+  ----------------------- ----------------------------- -----------------------
+  n                       Next search result            n, x, o
 
-  N            Previous search result                                  n, x, o
+  N                       Previous search result        n, x, o
 
-  <S-j>        Move lines down                                         n, x
+  <S-j>                   Move lines down               n, x
 
-  <S-k>        Move lines up                                           n, x
+  <S-k>                   Move lines up                 n, x
 
-  <Esc><Esc>   Clear hlsearch                                          n
+  <Esc><Esc>              Clear hlsearch                n
 
-  /            Search in visually selected region                      x
+  /                       Search in visually selected   x
+                          region                        
 
-  <            Keep the visually selected area when indenting          x
+  <                       Keep the visually selected    x
+                          area when indenting           
 
-  >            Keep the visually selected area when indenting          x
+  >                       Keep the visually selected    x
+                          area when indenting           
 
-  p            Replace the selection without overwriting the default   x
-               register                                                
+  p                       Replace the selection without x
+                          overwriting the default       
+                          register                      
 
-  <Leader>bp   Previous                                                n
+  <Leader>bp              Previous                      n
 
-  <Leader>bn   Next                                                    n
+  <Leader>bn              Next                          n
 
-  <Leader>bf   First                                                   n
+  <Leader>bf              First                         n
 
-  <Leader>bl   Last                                                    n
+  <Leader>bl              Last                          n
 
-  <Leader>ww   Toggle between open windows                             n
+  <Leader>ww              Toggle between open windows   n
 
-  <leader>wd   Delete window                                           n
+  <leader>wd              Delete window                 n
 
-  <Leader>wh   Move to the left window                                 n
+  <Leader>wh              Move to the left window       n
 
-  <Leader>wl   Move to the right window                                n
+  <Leader>wl              Move to the right window      n
 
-  <Leader>wj   Move to the bottom window                               n
+  <Leader>wj              Move to the bottom window     n
 
-  <Leader>wk   Move to the top window                                  n
+  <Leader>wk              Move to the top window        n
 
-  <Leader>ws   Split window horizontally                               n
+  <Leader>ws              Split window horizontally     n
 
-  <Leader>wv   Split window vertically                                 n
+  <Leader>wv              Split window vertically       n
 
-  <C-Up>       Increase window height                                  n
+  <C-Up>                  Increase window height        n
 
-  <C-Down>     Decrease window height                                  n
+  <C-Down>                Decrease window height        n
 
-  <C-Left>     Decrease window width                                   n
+  <C-Left>                Decrease window width         n
 
-  <C-Right>    Increase window width                                   n
+  <C-Right>               Increase window width         n
 
-  <Leader>?    KeyFinder                                               n
+  <Leader>?               KeyFinder                     n
 
-  j            Accelerated j                                           n, x, o
+  j                       Accelerated j                 n, x, o
 
-  k            Accelerated k                                           n, x, o
+  k                       Accelerated k                 n, x, o
 
-  <Leader>tb   asynctasks.vim Build current file                       n
+  <Leader>tb              asynctasks.vim Build current  n
+                          file                          
 
-  <Leader>tr   asynctasks.vim Run current file                         n
+  <Leader>tr              asynctasks.vim Run current    n
+                          file                          
 
-  <Leader>tx   asynctasks.vim Build and run current file               n
+  <Leader>tx              asynctasks.vim Build and run  n
+                          current file                  
 
-  <Leader>fm   conform.nvim Format buffer                              n, v
+  <Leader>fm              conform.nvim Format buffer    n, v
 
-  s            flash.nvim Flash                                        n, x, o
+  s                       flash.nvim Flash              n, x, o
 
-  S            flash.nvim Flash Treesitter                             n, x, o
+  S                       flash.nvim Flash Treesitter   n, x, o
 
-  r            flash.nvim Remote Flash                                 o
+  r                       flash.nvim Remote Flash       o
 
-  R            flash.nvim Treesitter Search                            o, x
+  R                       flash.nvim Treesitter Search  o, x
 
-  <Leader>mp   folio.nvim Markdown Preview                             n
+  <Leader>mp              folio.nvim Markdown Preview   n
 
-  ]h           gitsigns.nvim Next hunk                                 n
+  ]h                      gitsigns.nvim Next hunk       n
 
-  [h           gitsigns.nvim Prev hunk                                 n
+  [h                      gitsigns.nvim Prev hunk       n
 
-  <Leader>hs   gitsigns.nvim Stage the hunk at the cursor position     n
+  <Leader>hs              gitsigns.nvim Stage the hunk  n
+                          at the cursor position        
 
-  <Leader>hr   gitsigns.nvim Reset the lines of the hunk at the cursor n
-               position                                                
+  <Leader>hr              gitsigns.nvim Reset the lines n
+                          of the hunk at the cursor     
+                          position                      
 
-  <leader>sr   grug-far.nvim Search and Replace                        n, v
+  <leader>sr              grug-far.nvim Search and      n, v
+                          Replace                       
 
-  gc           mini.comment Toggle line comment                        n, x
+  gc                      mini.comment Toggle line      n, x
+                          comment                       
 
-  gcc          mini.comment Toggle line comment                        n
+  gcc                     mini.comment Toggle line      n
+                          comment                       
 
-  -            mini.files Open mini.files (parent directory)           n
+  -                       mini.files Open mini.files    n
+                          (parent directory)            
 
-  <leader>ft   mini.files Toggle mini.files (Directory of Current      n
-               File)                                                   
+  <leader>ft              mini.files Toggle mini.files  n
+                          (Directory of Current File)   
 
-  <leader>fT   mini.files Toggle mini.files (cwd)                      n
+  <leader>fT              mini.files Toggle mini.files  n
+                          (cwd)                         
 
-  gsa          mini.surround Add surrounding                           n, v
+  gsa                     mini.surround Add surrounding n, v
 
-  gsd          mini.surround Delete surrounding                        n
+  gsd                     mini.surround Delete          n
+                          surrounding                   
 
-  gsf          mini.surround Find right surrounding                    n
+  gsf                     mini.surround Find right      n
+                          surrounding                   
 
-  gsF          mini.surround Find left surrounding                     n
+  gsF                     mini.surround Find left       n
+                          surrounding                   
 
-  gsh          mini.surround Highlight surrounding                     n
+  gsh                     mini.surround Highlight       n
+                          surrounding                   
 
-  gsr          mini.surround Replace surrounding                       n
+  gsr                     mini.surround Replace         n
+                          surrounding                   
 
-  gsn          mini.surround Update MiniSurround.config.n_lines        n
+  gsn                     mini.surround Update          n
+                          MiniSurround.config.n_lines   
 
-  <Leader>tl   outline.nvim Open or close the outline window           n
+  <Leader>tl              outline.nvim Open or close    n
+                          the outline window            
 
-  <Leader>ff   snacks.nvim Find files                                  n
+  <Leader>ff              snacks.nvim Find files        n
 
-  <Leader>rf   snacks.nvim Recent files                                n
+  <Leader>rf              snacks.nvim Recent files      n
 
-  <Leader>ag   snacks.nvim Live grep in files                          n
+  <Leader>ag              snacks.nvim Live grep in      n
+                          files                         
 
-  <Leader>Ag   snacks.nvim Search for string under cursor              n, x
+  <Leader>Ag              snacks.nvim Search for string n, x
+                          under cursor                  
 
-  <Leader>bb   snacks.nvim List open buffers                           n
+  <Leader>bb              snacks.nvim List open buffers n
 
-  <leader>bd   snacks.nvim Delete buffer                               n
+  <leader>bd              snacks.nvim Delete buffer     n
 
-  <leader>bD   snacks.nvim Delete buffer (force)                       n
+  <leader>bD              snacks.nvim Delete buffer     n
+                          (force)                       
 
-  <Leader>br   snacks.nvim Bazel run                                   n
+  <Leader>br              snacks.nvim Bazel run         n
 
-  <Leader>bt   snacks.nvim Bazel test                                  n
+  <Leader>bt              snacks.nvim Bazel test        n
 
-  <Leader>bs   snacks.nvim Bazel build                                 n
+  <Leader>bs              snacks.nvim Bazel build       n
 
-  <Leader>ts   snacks.nvim AsyncTasks                                  n
+  <Leader>ts              snacks.nvim AsyncTasks        n
 
-  <Leader>sb   snacks.nvim Buffer lines                                n
+  <Leader>sb              snacks.nvim Buffer lines      n
 
-  <Leader>sk   snacks.nvim Search keymaps                              n
+  <Leader>sk              snacks.nvim Search keymaps    n
 
-  <Leader>gf   snacks.nvim Git files                                   n
+  <Leader>gf              snacks.nvim Git files         n
 
-  <Leader>gs   snacks.nvim Git status                                  n
+  <Leader>gs              snacks.nvim Git status        n
 
-  <Leader>gl   snacks.nvim Git log                                     n
+  <Leader>gl              snacks.nvim Git log           n
 
-  <Leader>gL   snacks.nvim Git log (current file)                      n
+  <Leader>gL              snacks.nvim Git log (current  n
+                          file)                         
 
-  <Leader>gh   snacks.nvim Git log (current line)                      n
+  <Leader>gh              snacks.nvim Git log (current  n
+                          line)                         
 
-  <Leader>gv   snacks.nvim Git diff (hunks)                            n
+  <Leader>gv              snacks.nvim Git diff (hunks)  n
 
-  <Leader>gb   snacks.nvim Git blame (current line)                    n
+  <Leader>gb              snacks.nvim Git blame         n
+                          (current line)                
 
-  <Leader>gB   snacks.nvim Git branches                                n
+  <Leader>gB              snacks.nvim Git branches      n
 
-  <C-t>        toggleterm.nvim Toggle terminal                         n
+  <C-t>                   toggleterm.nvim Toggle        n
+                          terminal                      
 
-  <Leader>i    tree-sitter-manager.nvim Treesitter Increment Selection n, x
+  <Leader>i               tree-sitter-manager.nvim      n, x
+                          Treesitter Increment          
+                          Selection                     
 
-  <Leader>I    tree-sitter-manager.nvim Treesitter Decrement Selection x
+  <Leader>I               tree-sitter-manager.nvim      x
+                          Treesitter Decrement          
+                          Selection                     
 
-  <leader>vv   venn.nvim Toggle draw box                               n
-  ------------------------------------------------------------------------------
+  <leader>vv              venn.nvim Toggle draw box     n
+  -----------------------------------------------------------------------------
 
 PLUGINS                                                       *nvimrc-plugins*
 
