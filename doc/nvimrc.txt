@@ -126,7 +126,7 @@ KEYMAPS                                                       *nvimrc-keymaps*
 Buffer-local LSP mappings are installed after a language server attaches:
 
   Key          Action
-  ------------ ---------------------------------------------------------------
+  ------------ -----------------------
   <Leader>gd   Definitions
   <Leader>gD   Declarations
   <Leader>gi   Implementations
@@ -144,7 +144,6 @@ Buffer-local LSP mappings are installed after a language server attaches:
   <C-k>        Hover documentation
   <C-h>        Signature help
   <Leader>uh   Toggle inlay hints
-
   -----------------------------------------------------------------------------
   Key                     Description                   Mode
   ----------------------- ----------------------------- -----------------------
