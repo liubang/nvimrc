@@ -26,7 +26,6 @@ return {
       end
     end,
     config = function()
-      local defaults = require("plugins.lsp.defaults")
       local cfg = require("plugins.java.config")
       local jutils = require("plugins.java.utils")
 
@@ -61,6 +60,7 @@ return {
       require("java").setup({
         jdk = { auto_install = false, path = jutils.java_home },
         spring_boot_tools = { enable = is_spring_boot_project() },
+        java_debug_adapter = { enable = false, auto_install = false },
       })
 
       -- Patch spring-boot.nvim: client.request -> client:request (deprecated in 0.12)
@@ -114,7 +114,7 @@ return {
         end)
       end
 
-      defaults.enable("jdtls", cfg.jdtls_config())
+      require("plugins.lsp.servers").enable("jdtls", cfg.jdtls_config())
     end,
   },
 }

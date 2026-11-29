@@ -87,6 +87,44 @@ describe("LSP defaults regressions", function()
 
     assert.are.same({ "common:1", "upstream", "common:2", "common:3", "server" }, calls)
   end)
+
+  it("skips LSP servers whose executable is unavailable", function()
+    local original_executable = vim.fn.executable
+    vim.fn.executable = function()
+      return 0
+    end
+
+    local enabled, command = defaults.enable("missing-server", {
+      cmd = { "missing-server" },
+    })
+    vim.fn.executable = original_executable
+
+    assert.is_false(enabled)
+    assert.are.same("missing-server", command)
+    assert.is_nil(enabled_servers["missing-server"])
+  end)
+
+  it("registers documented extended LSP mappings", function()
+    defaults.on_attach = original_on_attach
+    vim.g.mapleader = " "
+    local buf = vim.api.nvim_create_buf(false, true)
+    defaults.on_attach({}, buf)
+
+    local workspace_symbols = vim.api.nvim_buf_call(buf, function()
+      return vim.fn.maparg(" gw", "n", false, true)
+    end)
+    local incoming_calls = vim.api.nvim_buf_call(buf, function()
+      return vim.fn.maparg(" gc", "n", false, true)
+    end)
+    local inlay_hints = vim.api.nvim_buf_call(buf, function()
+      return vim.fn.maparg(" uh", "n", false, true)
+    end)
+
+    assert.are.same("LSP workspace symbols", workspace_symbols.desc)
+    assert.are.same("LSP incoming calls", incoming_calls.desc)
+    assert.are.same("Toggle inlay hints", inlay_hints.desc)
+    vim.api.nvim_buf_delete(buf, { force = true })
+  end)
 end)
 
 describe("LSP server settings regressions", function()
@@ -220,5 +258,26 @@ describe("jdtls regressions", function()
     assert.is_true(ok, tostring(result))
     assert.are.same(formatter_at(resolved_cwd), result)
     assert.are.same({}, jutils.fmt_config(roots.without_formatter))
+  end)
+
+  it("does not expose Java debug mappings", function()
+    local config = java_config.jdtls_config()
+    local buf = vim.api.nvim_create_buf(false, true)
+    config.on_attach({ server_capabilities = {} }, buf)
+
+    local debug_method = vim.api.nvim_buf_call(buf, function()
+      return vim.fn.maparg(" jT", "n", false, true)
+    end)
+    local debug_all = vim.api.nvim_buf_call(buf, function()
+      return vim.fn.maparg(" jA", "n", false, true)
+    end)
+    local run_method = vim.api.nvim_buf_call(buf, function()
+      return vim.fn.maparg(" jt", "n", false, true)
+    end)
+
+    assert.are.same({}, debug_method)
+    assert.are.same({}, debug_all)
+    assert.are.same("Java test current method", run_method.desc)
+    vim.api.nvim_buf_delete(buf, { force = true })
   end)
 end)

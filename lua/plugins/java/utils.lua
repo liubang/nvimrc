@@ -32,12 +32,14 @@ local function resolve_java_home()
     return env_home
   end
 
-  local ok, out = pcall(vim.fn.systemlist, { "mise", "where", "java@temurin-25" })
-  if ok and out and out[1] and java_home_valid(out[1]) then
-    return out[1]
+  if vim.fn.executable("mise") == 1 then
+    local ok, out = pcall(vim.fn.systemlist, { "mise", "where", "java@temurin-25" })
+    if ok and vim.v.shell_error == 0 and out and out[1] and java_home_valid(out[1]) then
+      return out[1]
+    end
   end
 
-  return env_home
+  return nil
 end
 
 M.java_home = resolve_java_home()

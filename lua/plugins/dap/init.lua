@@ -14,8 +14,8 @@
 
 -- Authors: liubang (it.liubang@gmail.com)
 
--- DAP is only kept as a dependency for nvim-java.
--- We don't use Neovim for debugging, so keymaps and UI are intentionally omitted.
+-- nvim-java uses DAP internally for its Java test runner.
+-- Debugging UI and keymaps are intentionally omitted; the Java debug adapter is disabled.
 
 return {
   { "nvim-neotest/nvim-nio" },

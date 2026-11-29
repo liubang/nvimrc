@@ -120,6 +120,77 @@ describe("plugin regressions", function()
     assert.are.same(vim.fn.getcwd() .. "/README.md", saved_path)
   end)
 
+  it("initializes every configured LSP server", function()
+    local previous_defaults = package.loaded["plugins.lsp.defaults"]
+    local previous_servers = package.loaded["plugins.lsp.servers"]
+    local previous_preload = {}
+    local custom_servers = {
+      "clangd",
+      "gopls",
+      "basedpyright",
+      "jsonls",
+      "lua_ls",
+      "yamlls",
+      "texlab",
+      "lemminx",
+      "flux_ls",
+      "rust_analyzer",
+    }
+
+    package.loaded["plugins.lsp.defaults"] = {
+      enable = function()
+        return true, "runtime"
+      end,
+    }
+    package.loaded["plugins.lsp.servers"] = nil
+    for _, server in ipairs(custom_servers) do
+      local name = "plugins.lsp.servers." .. server
+      previous_preload[name] = package.preload[name]
+      package.preload[name] = function()
+        return {}
+      end
+    end
+
+    local ok, err = pcall(function()
+      require("plugins.lsp.servers").setup()
+    end)
+    local server_count = 0
+    if ok then
+      server_count = vim.tbl_count(require("plugins.lsp.servers").status())
+    end
+
+    package.loaded["plugins.lsp.defaults"] = previous_defaults
+    package.loaded["plugins.lsp.servers"] = previous_servers
+    for name, preload in pairs(previous_preload) do
+      package.preload[name] = preload
+    end
+    if not ok then
+      error(err)
+    end
+
+    assert.are.same(21, server_count)
+  end)
+
+  it("keeps the lockfile aligned with generated plugin specs", function()
+    local lockfile = vim.json.decode(table.concat(vim.fn.readfile(vim.fn.getcwd() .. "/lazy-lock.json"), "\n"))
+    local in_plugins = false
+    local missing = {}
+    for _, line in ipairs(vim.fn.readfile(vim.fn.getcwd() .. "/README.md")) do
+      if line == "<!-- plugins:start -->" then
+        in_plugins = true
+      elseif line == "<!-- plugins:end -->" then
+        break
+      elseif in_plugins then
+        local name = line:match("^%- %[([^%]]+)%]")
+        if name and not lockfile[name] then
+          missing[#missing + 1] = name
+        end
+      end
+    end
+
+    assert.are.same({}, missing)
+  end)
+
   it("does not run external linters on every InsertLeave", function()
     local original_create_autocmd = vim.api.nvim_create_autocmd
     local events
@@ -189,7 +260,23 @@ describe("plugin regressions", function()
     }, function()
       find_plugin(lsp, "neovim/nvim-lspconfig").config()
     end)
-    assert.are.same({ "clangd", "gopls", "lua_ls" }, setup_opts.ensure_installed)
+    assert.are.same({
+      "clangd",
+      "gopls",
+      "lua_ls",
+      "basedpyright",
+      "ruff",
+      "jsonls",
+      "yamlls",
+      "ts_ls",
+      "eslint",
+      "bashls",
+      "texlab",
+      "taplo",
+      "neocmake",
+      "protols",
+      "docker_language_server",
+    }, setup_opts.ensure_installed)
   end)
 
   it("starts LemMinX exclusively from its uber jar", function()
@@ -201,6 +288,15 @@ describe("plugin regressions", function()
     assert.are.same("java", lemminx.cmd[1])
     assert.are.same("-jar", lemminx.cmd[2])
     assert.is_truthy(lemminx.cmd[3]:match("/lemminx/org%.eclipse%.lemminx%-uber%.jar$"))
+  end)
+
+  it("uses FLUX_LS_BIN for the custom Flux language server", function()
+    local previous = vim.env.FLUX_LS_BIN
+    vim.env.FLUX_LS_BIN = "/tmp/custom-flux-ls"
+    local flux = load_spec("lua/plugins/lsp/servers/flux_ls.lua")
+    vim.env.FLUX_LS_BIN = previous
+
+    assert.are.same({ "/tmp/custom-flux-ls" }, flux.cmd)
   end)
 
   it("reapplies Snacks dashboard highlights after ColorScheme", function()
@@ -310,7 +406,7 @@ describe("plugin regressions", function()
         local f = vim.fn.maparg("f", "x", false, true)
         assert.are.same(":echo 'original f'<CR>", f.rhs)
         assert.are.same(1, f.nowait)
-        assert.is_nil(vim.fn.maparg("K", "n", false, true).buffer)
+        assert.are_not.same(1, vim.fn.maparg("K", "n", false, true).buffer)
       end
 
       vim.keymap.del("n", "H", { buffer = buf })

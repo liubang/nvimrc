@@ -15,10 +15,16 @@
 -- Authors: liubang (it.liubang@gmail.com)
 -- Created: 2026/05/18 01:12
 
+local command = vim.env.FLUX_LS_BIN
+if not command or command == "" then
+  command = vim.fn.exepath("flux-ls")
+end
+if not command or command == "" then
+  command = vim.fn.expand("~/workspace/liubang/playground/bazel-bin/cpp/pl/flux/contrib/lsp/flux-ls")
+end
+
 return {
-  cmd = {
-    vim.fn.expand("~/workspace/liubang/playground/bazel-bin/cpp/pl/flux/contrib/lsp/flux-ls"),
-  },
+  cmd = { command },
   filetypes = { "flux" },
   root_markers = { ".git" },
 }

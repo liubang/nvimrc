@@ -59,6 +59,18 @@ return {
           "clangd",
           "gopls",
           "lua_ls",
+          "basedpyright",
+          "ruff",
+          "jsonls",
+          "yamlls",
+          "ts_ls",
+          "eslint",
+          "bashls",
+          "texlab",
+          "taplo",
+          "neocmake",
+          "protols",
+          "docker_language_server",
         },
       })
       -- It's important that you set up the plugins in the following order:

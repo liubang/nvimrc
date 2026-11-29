@@ -43,9 +43,7 @@ local on_attach = function(client, bufnr) --- {{{
   vim.keymap.set("n", "<leader>jR", run_cmd("JavaRunnerStopMain"), vim.tbl_extend("force", opts, { desc = "Java stop main" }))
   vim.keymap.set("n", "<leader>jl", run_cmd("JavaRunnerToggleLogs"), vim.tbl_extend("force", opts, { desc = "Java toggle logs" }))
   vim.keymap.set("n", "<leader>jt", run_cmd("JavaTestRunCurrentMethod"), vim.tbl_extend("force", opts, { desc = "Java test current method" }))
-  vim.keymap.set("n", "<leader>jT", run_cmd("JavaTestDebugCurrentMethod"), vim.tbl_extend("force", opts, { desc = "Java debug current method" }))
   vim.keymap.set("n", "<leader>ja", run_cmd("JavaTestRunAllTests"), vim.tbl_extend("force", opts, { desc = "Java run all tests" }))
-  vim.keymap.set("n", "<leader>jA", run_cmd("JavaTestDebugAllTests"), vim.tbl_extend("force", opts, { desc = "Java debug all tests" }))
   vim.keymap.set("n", "<leader>jp", run_cmd("JavaProfile"), vim.tbl_extend("force", opts, { desc = "Java profiles" }))
   vim.keymap.set("n", "<leader>jo", code_action("source.organizeImports"), vim.tbl_extend("force", opts, { desc = "Java organize imports" }))
   -- stylua: ignore end

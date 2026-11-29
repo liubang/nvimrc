@@ -11,26 +11,58 @@ describe("configuration modules", function()
     assert.is_false(spec.opts.close_on_exit)
   end)
 
+  it("registers LspStatus before the first source file is opened", function()
+    dofile(vim.fn.getcwd() .. "/lua/venux/commands.lua")
+    assert.are.same(2, vim.fn.exists(":LspStatus"))
+
+    local original = package.loaded["plugins.lsp.servers"]
+    local original_notify = vim.notify
+    local notification
+    package.loaded["plugins.lsp.servers"] = {
+      status = function()
+        return {}
+      end,
+    }
+    vim.notify = function(message)
+      notification = message
+    end
+    local ok, err = pcall(vim.cmd, "LspStatus")
+    package.loaded["plugins.lsp.servers"] = original
+    vim.notify = original_notify
+    if not ok then
+      error(err)
+    end
+
+    assert.is_truthy(notification:find("first source file", 1, true))
+  end)
+
   it("only enables save formatting for selected filetypes", function()
     local spec = dofile(vim.fn.getcwd() .. "/lua/plugins/conform.lua")
     local lua_buf = vim.api.nvim_create_buf(false, true)
     local go_buf = vim.api.nvim_create_buf(false, true)
+    local python_buf = vim.api.nvim_create_buf(false, true)
     local javascript_buf = vim.api.nvim_create_buf(false, true)
     vim.bo[lua_buf].filetype = "lua"
     vim.bo[go_buf].filetype = "go"
+    vim.bo[python_buf].filetype = "python"
     vim.bo[javascript_buf].filetype = "javascript"
 
     local lua_opts = spec.opts.format_on_save(lua_buf)
     local go_opts = spec.opts.format_on_save(go_buf)
+    local python_opts = spec.opts.format_on_save(python_buf)
 
     assert.are.same(500, lua_opts.timeout_ms)
     assert.are.same("fallback", lua_opts.lsp_format)
     assert.are.same(1000, go_opts.timeout_ms)
     assert.are.same("fallback", go_opts.lsp_format)
     assert.are.same({ "goimports", "gofumpt", stop_after_first = false }, spec.opts.formatters_by_ft.go)
+    assert.are.same(1000, python_opts.timeout_ms)
+    assert.are.same("fallback", python_opts.lsp_format)
+    assert.are.same({ "ruff_format" }, spec.opts.formatters_by_ft.python)
     assert.is_nil(spec.opts.format_on_save(javascript_buf))
     vim.api.nvim_buf_delete(lua_buf, { force = true })
     vim.api.nvim_buf_delete(go_buf, { force = true })
+    vim.api.nvim_buf_delete(python_buf, { force = true })
     vim.api.nvim_buf_delete(javascript_buf, { force = true })
   end)
 

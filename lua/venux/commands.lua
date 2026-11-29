@@ -66,4 +66,36 @@ vim.api.nvim_create_user_command("KeyFinder", function() -- {{{
   require("venux.utils.keyfinder").open()
 end, { nargs = 0 }) -- }}}
 
+vim.api.nvim_create_user_command("LspStatus", function()
+  local ok, servers = pcall(require, "plugins.lsp.servers")
+  if not ok then
+    vim.notify(("Failed to inspect LSP servers: %s"):format(servers), vim.log.levels.ERROR)
+    return
+  end
+
+  if servers.refresh then
+    servers.refresh()
+  end
+  local status = servers.status()
+  if vim.tbl_isempty(status) then
+    vim.notify(
+      "LSP servers initialize on the first source file. Open a file and run :LspStatus again.",
+      vim.log.levels.WARN
+    )
+    return
+  end
+
+  local names = vim.tbl_keys(status)
+  table.sort(names)
+  local lines = {}
+  for _, server in ipairs(names) do
+    local item = status[server]
+    lines[#lines + 1] = ("%s %-28s %s"):format(item.available and "OK  " or "MISS", server, item.command)
+  end
+  vim.notify(table.concat(lines, "\n"), vim.log.levels.INFO, {
+    title = "LSP Servers",
+    timeout = 8000,
+  })
+end, { desc = "Show configured LSP servers and executable status" })
+
 -- vim: fdm=marker fdl=0

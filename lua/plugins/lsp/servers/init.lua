@@ -17,12 +17,18 @@
 local defaults = require("plugins.lsp.defaults")
 
 local M = {}
+local status = {}
+local server_options = {}
 
-local function enable(server, server_opts)
-  local ok, err = pcall(defaults.enable, server, server_opts)
+function M.enable(server, server_opts)
+  server_options[server] = server_opts
+  local ok, enabled, command = pcall(defaults.enable, server, server_opts)
   if not ok then
-    vim.notify(("Failed to enable LSP server %s: %s"):format(server, err), vim.log.levels.ERROR)
+    vim.notify(("Failed to enable LSP server %s: %s"):format(server, enabled), vim.log.levels.ERROR)
+    status[server] = { available = false, command = "error" }
+    return
   end
+  status[server] = { available = enabled, command = command or "runtime" }
 end
 
 function M.setup()
@@ -40,7 +46,7 @@ function M.setup()
   }) do
     local ok, server_opts = pcall(require, "plugins.lsp.servers." .. server)
     if ok then
-      enable(server, server_opts)
+      M.enable(server, server_opts)
     else
       vim.notify(("Failed to load LSP server %s: %s"):format(server, server_opts), vim.log.levels.ERROR)
     end
@@ -57,9 +63,24 @@ function M.setup()
     "intelephense", -- for php
     "nginx_language_server",
     "docker_language_server",
+    "ruff",
   }) do
-    enable(server)
+    M.enable(server)
   end
+end
+
+function M.refresh()
+  for server, item in pairs(status) do
+    if not item.available and item.command ~= "error" and item.command ~= "runtime" then
+      if vim.fn.executable(item.command) == 1 then
+        M.enable(server, server_options[server])
+      end
+    end
+  end
+end
+
+function M.status()
+  return vim.deepcopy(status)
 end
 
 return M

@@ -49,7 +49,7 @@ M.check = function()
     { bin = "curl", name = "curl", advice = "Refer to https://curl.se/download.html", severity = "warn" },
   })
 
-  -- ── LSP servers (ensure_installed via mason) ──────────────────────
+  -- ── LSP servers and language tools ────────────────────────────────
   check_group("Checking LSP servers", {
     { bin = "clangd", name = "clangd", advice = "Install via mason (:Mason) or system package", severity = "warn" },
     { bin = "gopls", name = "gopls", advice = "Run `go install golang.org/x/tools/gopls@latest`", severity = "warn" },
@@ -59,6 +59,38 @@ M.check = function()
       advice = "Install via mason (:Mason)",
       severity = "warn",
     },
+    {
+      bin = "basedpyright-langserver",
+      name = "basedpyright",
+      advice = "Install via mason (:Mason)",
+      severity = "warn",
+    },
+    { bin = "ruff", name = "Ruff", advice = "Install via mason (:Mason)", severity = "warn" },
+    {
+      bin = "vscode-json-language-server",
+      name = "JSON language server",
+      advice = "Install via mason (:Mason)",
+      severity = "warn",
+    },
+    {
+      bin = "yaml-language-server",
+      name = "YAML language server",
+      advice = "Install via mason (:Mason)",
+      severity = "warn",
+    },
+    {
+      bin = "typescript-language-server",
+      name = "TypeScript language server",
+      advice = "Install via mason (:Mason)",
+      severity = "warn",
+    },
+    {
+      bin = "bash-language-server",
+      name = "Bash language server",
+      advice = "Install via mason (:Mason)",
+      severity = "warn",
+    },
+    { bin = "jdtls", name = "jdtls", advice = "Install via nvim-java or mason", severity = "warn" },
   })
 
   -- ── Formatters (conform.nvim) ─────────────────────────────────────

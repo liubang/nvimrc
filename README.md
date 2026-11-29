@@ -99,6 +99,7 @@ On first launch, `lazy.nvim` will install the configured plugins automatically.
 - Editor UX: statusline, tabline, file explorer, surrounding/comment helpers, and accelerated navigation.
 - Project navigation: Snacks pickers for files, buffers, live grep, recent files, Git, tasks, and diagnostics.
 - Coding support: Treesitter, LSP, completion, snippets, formatting, and diagnostics.
+- LSP management: `:LspStatus` reports configured servers and whether their executables are available.
 - Git workflow: signs, blame, diff views, and buffer-aware navigation.
 - Language extras: dedicated support for Java, Markdown preview, LaTeX, TLA+, Bazel, and custom file types.
 
@@ -113,6 +114,28 @@ On first launch, `lazy.nvim` will install the configured plugins automatically.
 The `Keymaps` and `Plugins` sections below are generated from the actual configuration. Run `:DocUpdate` after changing plugin specs or keymaps; it always writes `README.md` in the configuration root.
 
 ## Keymaps
+
+Buffer-local LSP mappings are installed after a language server attaches:
+
+| Key | Action |
+| --- | --- |
+| `<Leader>gd` | Definitions |
+| `<Leader>gD` | Declarations |
+| `<Leader>gi` | Implementations |
+| `<Leader>gr` | References |
+| `<Leader>gy` | Type definitions |
+| `<Leader>gw` | Workspace symbols |
+| `<Leader>go` | Document symbols |
+| `<Leader>gc` | Incoming calls |
+| `<Leader>gC` | Outgoing calls |
+| `<Leader>rn` | Rename symbol |
+| `<Leader>ca` | Code actions |
+| `<Leader>ee` | Line diagnostics |
+| `<Leader>es` | Buffer diagnostics |
+| `<Leader>eS` | Workspace diagnostics |
+| `<C-k>` | Hover documentation |
+| `<C-h>` | Signature help |
+| `<Leader>uh` | Toggle inlay hints |
 
 <!-- keymaps:start -->
 

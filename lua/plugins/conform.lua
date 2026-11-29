@@ -38,12 +38,16 @@ return {
       if ft == "lua" then
         return { timeout_ms = 500, lsp_format = "fallback" }
       end
+      if ft == "python" then
+        return { timeout_ms = 1000, lsp_format = "fallback" }
+      end
     end,
     formatters_by_ft = {
       lua = { "stylua" },
       asm = { "asmfmt" },
       bzl = { "buildifier" },
       go = { "goimports", "gofumpt", stop_after_first = false },
+      python = { "ruff_format" },
       css = { "prettier" },
       graphql = { "prettier" },
       handlebars = { "prettier" },
