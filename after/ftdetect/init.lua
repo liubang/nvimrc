@@ -32,5 +32,7 @@ vim.filetype.add({ -- {{{
     hql = "hql",
     tql = "tql",
     flux = "flux",
+    rl = "ragel",
+    ragel = "ragel",
   },
 }) -- }}}
