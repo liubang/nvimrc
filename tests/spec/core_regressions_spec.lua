@@ -85,10 +85,10 @@ describe("core compatibility regressions", function()
   end)
 
   it("uses buf-local autocmd/keymap options and vim.hl for yank highlights", function()
-    local original_on_yank = vim.hl.on_yank
+    local original_hl_op = vim.hl.hl_op
     local yank_called = false
     local buf
-    vim.hl.on_yank = function()
+    vim.hl.hl_op = function()
       yank_called = true
     end
 
@@ -106,7 +106,7 @@ describe("core compatibility regressions", function()
       vim.api.nvim_exec_autocmds("TextYankPost", {})
     end)
     local map = vim.fn.maparg("q", "n", false, true)
-    vim.hl.on_yank = original_on_yank
+    vim.hl.hl_op = original_hl_op
     wipe_buffer(buf)
     if not ok then
       error(err, 0)

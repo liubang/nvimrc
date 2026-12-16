@@ -80,7 +80,7 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = special_settings_group,
   callback = function()
-    vim.hl.on_yank({ higroup = "IncSearch", timeout = 200 })
+    vim.hl.hl_op({ higroup = "IncSearch", timeout = 200 })
   end,
 })
 
