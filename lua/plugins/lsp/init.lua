@@ -67,7 +67,7 @@ return {
           "eslint",
           "bashls",
           "texlab",
-          "taplo",
+          "tombi",
           "neocmake",
           "protols",
           "docker_language_server",

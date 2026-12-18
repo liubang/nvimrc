@@ -151,13 +151,11 @@ describe("plugin regressions", function()
       end
     end
 
-    local ok, err = pcall(function()
-      require("plugins.lsp.servers").setup()
+    local ok, result = pcall(function()
+      local servers = require("plugins.lsp.servers")
+      servers.setup()
+      return servers.status()
     end)
-    local server_count = 0
-    if ok then
-      server_count = vim.tbl_count(require("plugins.lsp.servers").status())
-    end
 
     package.loaded["plugins.lsp.defaults"] = previous_defaults
     package.loaded["plugins.lsp.servers"] = previous_servers
@@ -165,10 +163,11 @@ describe("plugin regressions", function()
       package.preload[name] = preload
     end
     if not ok then
-      error(err)
+      error(result)
     end
 
-    assert.are.same(21, server_count)
+    assert.are.same(21, vim.tbl_count(result))
+    assert.are.same({ available = true, command = "runtime" }, result.tombi)
   end)
 
   it("keeps the lockfile aligned with generated plugin specs", function()
@@ -272,7 +271,7 @@ describe("plugin regressions", function()
       "eslint",
       "bashls",
       "texlab",
-      "taplo",
+      "tombi",
       "neocmake",
       "protols",
       "docker_language_server",
