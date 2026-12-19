@@ -180,7 +180,7 @@ Buffer-local LSP mappings are installed after a language server attaches:
 
   <Leader>ww              Toggle between open windows   n
 
-  <leader>wd              Delete window                 n
+  <Leader>wd              Delete window                 n
 
   <Leader>wh              Move to the left window       n
 
@@ -204,9 +204,9 @@ Buffer-local LSP mappings are installed after a language server attaches:
 
   <Leader>?               KeyFinder                     n
 
-  j                       Accelerated j                 n, x, o
+  j                       Accelerated j                 n, x
 
-  k                       Accelerated k                 n, x, o
+  k                       Accelerated k                 n, x
 
   <Leader>tb              asynctasks.vim Build current  n
                           file                          
@@ -293,9 +293,9 @@ Buffer-local LSP mappings are installed after a language server attaches:
 
   <Leader>bb              snacks.nvim List open buffers n
 
-  <leader>bd              snacks.nvim Delete buffer     n
+  <Leader>bd              snacks.nvim Delete buffer     n
 
-  <leader>bD              snacks.nvim Delete buffer     n
+  <Leader>bD              snacks.nvim Delete buffer     n
                           (force)                       
 
   <Leader>br              snacks.nvim Bazel run         n
