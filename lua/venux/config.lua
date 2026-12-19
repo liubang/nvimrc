@@ -28,7 +28,7 @@ return {
   },
   -- stylua: ignore
   kinds = {
-		Function      = "󰘧 ",
+    Function      = "󰘧 ",
     Array         = " ",
     Boolean       = " ",
     Class         = " ",

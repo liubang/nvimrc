@@ -74,9 +74,10 @@ $(error PUSH and LOAD cannot both be enabled at the same time.)
 endif
 endif
 
+COMMA := ,
 ifeq ($(CONTAINER),docker)
 ifneq ($(filter 1 true yes on,$(LOAD)),)
-ifneq ($(words $(subst ,, ,$(PLATFORMS))),1)
+ifneq ($(words $(subst $(COMMA), ,$(PLATFORMS))),1)
 $(error LOAD with docker buildx requires a single platform. Use LOCAL_PLATFORMS or set PLATFORMS to one value.)
 endif
 endif

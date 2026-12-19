@@ -98,8 +98,8 @@ function M.setup(opts)
   local j = Accelerator(opts.acceleration_limit, opts.acceleration_table)
   local k = Accelerator(opts.acceleration_limit, opts.acceleration_table)
 
-  vim.keymap.set({ "n", "x", "o" }, "j", bind(j, "j"), { expr = true, desc = "Accelerated j" })
-  vim.keymap.set({ "n", "x", "o" }, "k", bind(k, "k"), { expr = true, desc = "Accelerated k" })
+  vim.keymap.set({ "n", "x" }, "j", bind(j, "j"), { expr = true, desc = "Accelerated j" })
+  vim.keymap.set({ "n", "x" }, "k", bind(k, "k"), { expr = true, desc = "Accelerated k" })
 end
 
 return M

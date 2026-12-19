@@ -126,8 +126,8 @@ return {
       buf = buf,
       callback = function(args)
         if args.data.client_id == client.id then
-          vim.keymap.del("n", "grs", { buf = buf })
-          vim.api.nvim_buf_del_user_command(buf, "ClangdSwitchSourceHeader")
+          pcall(vim.keymap.del, "n", "grs", { buf = buf })
+          pcall(vim.api.nvim_buf_del_user_command, buf, "ClangdSwitchSourceHeader")
           return true -- Delete this autocmd.
         end
       end,

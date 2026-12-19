@@ -66,7 +66,7 @@ vim.opt.sessionoptions = "curdir,help,tabpages,winsize"
 vim.opt.splitright = true
 vim.opt.splitbelow = true
 vim.opt.splitkeep = "screen"
-vim.opt.laststatus = 2
+vim.opt.laststatus = 3
 vim.opt.scrolloff = 3 -- keep 3 lines visible while scrolling
 vim.opt.sidescrolloff = 15
 vim.opt.sidescroll = 1
@@ -120,7 +120,6 @@ vim.opt.fillchars = { -- {{{
 } -- }}}
 vim.opt.synmaxcol = 2500
 vim.opt.formatoptions = "jcroqlnt" -- tcqj
--- }}}
 vim.opt.grepprg = "rg --vimgrep"
 vim.opt.textwidth = 100
 vim.opt.colorcolumn = { "+0" }
@@ -164,9 +163,9 @@ vim.opt.clipboard = "unnamedplus"
 local uv = vim.uv
 local uname = uv.os_uname()
 if uname.sysname == "Linux" then
-  vim.o.guifont = "Operator Mono Lig,Hack Nerd Font:h15:h15"
+  vim.o.guifont = "Operator Mono Lig,Hack Nerd Font:h15"
 else
-  vim.o.guifont = "Operator Mono Lig,Hack Nerd Font:h18:h18"
+  vim.o.guifont = "Operator Mono Lig,Hack Nerd Font:h18"
 end
 
 -- neovide

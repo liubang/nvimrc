@@ -42,8 +42,28 @@ local function resolve_java_home()
   return nil
 end
 
-M.java_home = resolve_java_home()
-M.java_bin = M.java_home and (M.java_home .. "/bin/java") or "java"
+local resolved_java_home
+local java_home_resolved = false
+
+local function get_java_home()
+  if not java_home_resolved then
+    resolved_java_home = resolve_java_home()
+    java_home_resolved = true
+  end
+  return resolved_java_home
+end
+
+setmetatable(M, {
+  __index = function(_, key)
+    if key == "java_home" then
+      return get_java_home()
+    end
+    if key == "java_bin" then
+      local home = get_java_home()
+      return home and (home .. "/bin/java") or "java"
+    end
+  end,
+})
 
 M.maven_settings = function()
   if vim.fn.filereadable(vim.fn.expand("~/.m2/settings.xml")) == 1 then

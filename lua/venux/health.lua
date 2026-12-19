@@ -90,6 +90,36 @@ M.check = function()
       advice = "Install via mason (:Mason)",
       severity = "warn",
     },
+    {
+      bin = "vscode-eslint-language-server",
+      name = "ESLint language server",
+      advice = "Install via mason (:Mason)",
+      severity = "warn",
+    },
+    { bin = "texlab", name = "texlab", advice = "Install via mason (:Mason)", severity = "warn" },
+    { bin = "tombi", name = "tombi", advice = "Install via mason (:Mason)", severity = "warn" },
+    { bin = "neocmakelsp", name = "neocmake", advice = "Install via mason (:Mason)", severity = "warn" },
+    { bin = "protols", name = "protols", advice = "Install via mason (:Mason)", severity = "warn" },
+    {
+      bin = "docker-language-server",
+      name = "docker-language-server",
+      advice = "Install via mason (:Mason)",
+      severity = "warn",
+    },
+    {
+      bin = "rust-analyzer",
+      name = "rust-analyzer",
+      advice = "Install via `rustup component add rust-analyzer`",
+      severity = "warn",
+    },
+    { bin = "thriftls", name = "thriftls", advice = "Install thriftls in PATH", severity = "warn" },
+    { bin = "intelephense", name = "intelephense", advice = "Install via mason (:Mason) or npm", severity = "warn" },
+    {
+      bin = "nginx-language-server",
+      name = "nginx-language-server",
+      advice = "Install nginx-language-server in PATH",
+      severity = "warn",
+    },
     { bin = "jdtls", name = "jdtls", advice = "Install via nvim-java or mason", severity = "warn" },
   })
 

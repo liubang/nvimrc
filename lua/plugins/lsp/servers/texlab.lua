@@ -40,7 +40,6 @@ return {
           "-halt-on-error",
           "-interaction=nonstopmode",
           "-synctex=1",
-          "-shell-escape",
           -- "-pv",
           "-f",
           "-outdir=build",

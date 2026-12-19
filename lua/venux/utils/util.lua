@@ -253,21 +253,6 @@ function M.mode_format() -- {{{
   end
 end -- }}}
 
-function M.bigfile(lang, bufnr) -- {{{
-  if lang == "cpp" or lang == "c" then
-    return vim.api.nvim_buf_line_count(bufnr) > 10240
-  else
-    local ok, stats = pcall(vim.uv.fs_stat, vim.api.nvim_buf_get_name(bufnr))
-    -- Unsaved/scratch buffers have no backing file; they are not big files.
-    if not ok or not stats then
-      return false
-    end
-    -- 400KB
-    return stats.size > 409600
-  end
-  return false
-end -- }}}
-
 return M
 
 -- vim: fdm=marker fdl=0

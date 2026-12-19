@@ -1,4 +1,4 @@
-" Vim syntax file
+" Vim syntax file for Ragel
 " Language: Ragel
 " Maintainer: liubang
 

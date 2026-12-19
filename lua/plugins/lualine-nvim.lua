@@ -61,7 +61,7 @@ return {
               return require("nvim-navic").get_location()
             end,
             cond = function()
-              return require("nvim-navic").is_available()
+              return package.loaded["nvim-navic"] ~= nil and require("nvim-navic").is_available()
             end,
           },
         },

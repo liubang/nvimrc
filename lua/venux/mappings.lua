@@ -71,7 +71,7 @@ vim.keymap.set("n", "<Leader>bl", "<cmd>blast<CR>", { desc = "Last" })
 
 -- window {{{
 vim.keymap.set("n", "<Leader>ww", "<C-W>w", { desc = "Toggle between open windows" })
-vim.keymap.set("n", "<leader>wd", "<C-W>c", { desc = "Delete window" })
+vim.keymap.set("n", "<Leader>wd", "<C-W>c", { desc = "Delete window" })
 vim.keymap.set("n", "<Leader>wr", "<C-W>r")
 vim.keymap.set("n", "<Leader>wq", "<C-W>q")
 vim.keymap.set("n", "<Leader>wh", "<C-W>h", { desc = "Move to the left window" })

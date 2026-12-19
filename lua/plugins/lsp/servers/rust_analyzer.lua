@@ -22,8 +22,7 @@ return {
       cargo = { features = "all" },
     },
   },
-  -- lspconfig 默认配置里的 on_attach（提供 :LspCargoReload）会被
-  -- defaults.enable 的全局 on_attach 覆盖，这里手动补回
+  -- Ensure :LspCargoReload is available regardless of upstream nvim-lspconfig version.
   on_attach = function(client, buf)
     vim.api.nvim_buf_create_user_command(buf, "LspCargoReload", function()
       vim.notify("Reloading Cargo Workspace")
