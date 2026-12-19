@@ -230,7 +230,6 @@ Buffer-local LSP mappings are installed after a language server attaches:
 
 - [asyncrun.vim](https://github.com/skywind3000/asyncrun.vim)
 - [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim)
-- [autoclose.nvim](https://github.com/m4xshen/autoclose.nvim)
 - [blink.cmp](https://github.com/saghen/blink.cmp)
 - [blink.lib](https://github.com/saghen/blink.lib)
 - [conform.nvim](https://github.com/stevearc/conform.nvim)
@@ -253,6 +252,7 @@ Buffer-local LSP mappings are installed after a language server attaches:
 - [mini.cursorword](https://github.com/nvim-mini/mini.cursorword)
 - [mini.files](https://github.com/nvim-mini/mini.files)
 - [mini.icons](https://github.com/nvim-mini/mini.icons)
+- [mini.pairs](https://github.com/nvim-mini/mini.pairs)
 - [mini.surround](https://github.com/nvim-mini/mini.surround)
 - [mini.tabline](https://github.com/nvim-mini/mini.tabline)
 - [neogen](https://github.com/danymat/neogen)
