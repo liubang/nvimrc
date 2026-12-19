@@ -29,10 +29,10 @@ return {
       local cfg = require("plugins.java.config")
       local jutils = require("plugins.java.utils")
 
-      --- Walk up from the current buffer's directory to find the nearest
-      --- build file (pom.xml / build.gradle / build.gradle.kts), then check
-      --- whether it contains a spring-boot dependency declaration.
-      --- This works correctly in monorepos where cwd != project root.
+      --- Walk up from the current buffer's directory through all ancestor
+      --- build files (pom.xml / build.gradle / build.gradle.kts), checking
+      --- whether any contains a spring-boot dependency declaration.
+      --- Handles multi-module monorepos where spring-boot is in a parent pom.
       local function is_spring_boot_project()
         local bufpath = vim.api.nvim_buf_get_name(0)
         if bufpath == "" then
@@ -44,17 +44,19 @@ return {
           upward = true,
           stop = vim.uv.os_homedir(),
           type = "file",
+          limit = math.huge,
         })
-        if #found == 0 then
-          return false
+        for _, file in ipairs(found) do
+          local f = io.open(file, "r")
+          if f then
+            local content = f:read("*a")
+            f:close()
+            if content ~= nil and content:find("spring%-boot") ~= nil then
+              return true
+            end
+          end
         end
-        local f = io.open(found[1], "r")
-        if not f then
-          return false
-        end
-        local content = f:read("*a")
-        f:close()
-        return content ~= nil and content:find("spring%-boot") ~= nil
+        return false
       end
 
       require("java").setup({

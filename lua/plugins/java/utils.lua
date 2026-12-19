@@ -93,58 +93,79 @@ M.fmt_config = function(root_dir)
 end
 
 -- see https://github.com/eclipse/eclipse.jdt.ls/wiki/Running-the-JAVA-LS-server-from-the-command-line#initialize-request
-local ExecutionEnvironment = {
-  J2SE_1_5 = "J2SE-1.5",
-  JavaSE_1_6 = "JavaSE-1.6",
-  JavaSE_1_7 = "JavaSE-1.7",
-  JavaSE_1_8 = "JavaSE-1.8",
-  JavaSE_9 = "JavaSE-9",
-  JavaSE_10 = "JavaSE-10",
-  JavaSE_11 = "JavaSE-11",
-  JavaSE_12 = "JavaSE-12",
-  JavaSE_13 = "JavaSE-13",
-  JavaSE_14 = "JavaSE-14",
-  JavaSE_15 = "JavaSE-15",
-  JavaSE_16 = "JavaSE-16",
-  JavaSE_17 = "JavaSE-17",
-  JavaSE_18 = "JavaSE-18",
-  JavaSE_19 = "JavaSE-19",
-  JAVASE_20 = "JavaSE-20",
-  JAVASE_21 = "JavaSE-21",
-  JAVASE_22 = "JavaSE-22",
-  JAVASE_23 = "JavaSE-23",
-  JAVASE_24 = "JavaSE-24",
-  JAVASE_25 = "JavaSE-25",
+local ordered_envs = {
+  "J2SE-1.5",
+  "JavaSE-1.6",
+  "JavaSE-1.7",
+  "JavaSE-1.8",
+  "JavaSE-9",
+  "JavaSE-10",
+  "JavaSE-11",
+  "JavaSE-12",
+  "JavaSE-13",
+  "JavaSE-14",
+  "JavaSE-15",
+  "JavaSE-16",
+  "JavaSE-17",
+  "JavaSE-18",
+  "JavaSE-19",
+  "JavaSE-20",
+  "JavaSE-21",
+  "JavaSE-22",
+  "JavaSE-23",
+  "JavaSE-24",
+  "JavaSE-25",
 }
 
 local function get_java_ver_home(v, dv)
   return vim.env["JAVA_" .. v .. "_HOME"] or dv
 end
 
+local function pick_default_runtime(result, active_home)
+  if active_home then
+    for _, entry in ipairs(result) do
+      if entry.path == active_home then
+        entry.default = true
+        return
+      end
+    end
+  end
+  for _, preferred in ipairs({ "JavaSE-25", "JavaSE-21", "JavaSE-17" }) do
+    for _, entry in ipairs(result) do
+      if entry.name == preferred then
+        entry.default = true
+        return
+      end
+    end
+  end
+  result[#result].default = true
+end
+
 M.runtimes = function()
   local result = {}
-  for _, value in pairs(ExecutionEnvironment) do
+  for _, value in ipairs(ordered_envs) do
     local version = vim.fn.split(value, "-")[2]
     if string.match(version, "%.") then
       version = vim.split(version, "%.")[2]
     end
     local java_home = get_java_ver_home(version)
-    local default_jdk = false
     if java_home_valid(java_home) then
-      local java_sources = java_home .. "/lib/src.zip"
-      if ExecutionEnvironment.JavaSE_17 == value then
-        default_jdk = true
-      end
-      table.insert(result, {
+      local entry = {
         name = value,
         path = java_home,
-        sources = java_sources,
-        default = default_jdk,
-      })
+        default = false,
+      }
+      local java_sources = java_home .. "/lib/src.zip"
+      if vim.uv.fs_stat(java_sources) ~= nil then
+        entry.sources = java_sources
+      end
+      table.insert(result, entry)
     end
   end
   if #result == 0 then
     vim.notify("Please config Java runtimes (JAVA_17_HOME...)")
+  else
+    pick_default_runtime(result, M.java_home)
   end
   return result
 end
