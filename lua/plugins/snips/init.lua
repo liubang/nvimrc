@@ -24,8 +24,11 @@ return {
     { "rafamadriz/friendly-snippets" },
   },
   opts = {
-    history = true,
-    updateevents = "TextChanged,TextChangedI",
+    keep_roots = true,
+    link_roots = true,
+    link_children = true,
+    exit_roots = false,
+    update_events = { "TextChanged", "TextChangedI" },
     delete_check_events = "TextChanged",
   },
   config = function(_, opts)

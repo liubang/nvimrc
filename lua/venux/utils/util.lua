@@ -108,8 +108,8 @@ M.trim_whitespace = function() -- {{{
     return
   end
   local cursor = vim.api.nvim_win_get_cursor(0)
-  vim.api.nvim_command([[keeppatterns %s/\s\+$//e]])
-  vim.api.nvim_command([[silent! %s#\($\n\s*\)\+\%$##]])
+  vim.cmd([[keeppatterns %s/\s\+$//e]])
+  vim.cmd([[silent! %s#\($\n\s*\)\+\%$##]])
   local row = math.min(cursor[1], vim.api.nvim_buf_line_count(0))
   local line = vim.api.nvim_buf_get_lines(0, row - 1, row, true)[1] or ""
   local col = math.min(cursor[2], math.max(#line - 1, 0))
@@ -209,26 +209,14 @@ function M.codeaction(client, action, only, wait_ms)
     params.context = { only = { only } }
   end
 
-  local result = vim.lsp.buf_request_sync(0, "textDocument/codeAction", params, wait_ms)
-  if not result or next(result) == nil then
+  local response, err = client:request_sync("textDocument/codeAction", params, wait_ms, 0)
+  if err or not response or not response.result or next(response.result) == nil then
     return
   end
 
-  for _, res in pairs(result) do
-    for _, r in pairs(res.result or {}) do
-      if r.edit and not vim.tbl_isempty(r.edit) then
-        vim.lsp.util.apply_workspace_edit(r.edit, client.offset_encoding)
-      end
-      -- if type(r.command) == "table" then
-      --   if type(r.command) == "table" and r.command.arguments then
-      --     for _, arg in pairs(r.command.arguments) do
-      --       if action == nil or arg["Fix"] == action then
-      --         client.exec_cmd(r.command)
-      --         return
-      --       end
-      --     end
-      --   end
-      -- end
+  for _, r in pairs(response.result) do
+    if r.edit and not vim.tbl_isempty(r.edit) then
+      vim.lsp.util.apply_workspace_edit(r.edit, client.offset_encoding)
     end
   end
 end

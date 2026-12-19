@@ -256,6 +256,27 @@ return {
   },
 
   {
+    "nvim-mini/mini.pairs",
+    event = "InsertEnter",
+    opts = {
+      modes = { insert = true, command = false, terminal = false },
+      mappings = {
+        [">"] = { action = "close", pair = "<>", neigh_pattern = "^[^\\]" },
+      },
+    },
+    config = function(_, opts)
+      require("mini.pairs").setup(opts)
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("VenuxMiniPairsDisable", { clear = true }),
+        pattern = { "text", "markdown" },
+        callback = function(ev)
+          vim.b[ev.buf].minipairs_disable = true
+        end,
+      })
+    end,
+  },
+
+  {
     "nvim-mini/mini.tabline",
     event = { "BufReadPre", "BufAdd", "BufNewFile" },
     opts = {},

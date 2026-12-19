@@ -18,6 +18,7 @@ local ls = require("luasnip")
 local util = require("venux.utils.util")
 -- some shorthands...
 local s = ls.snippet
+local t = ls.text_node
 local i = ls.insert_node
 local f = ls.function_node
 local c = ls.choice_node
@@ -58,7 +59,7 @@ end
 local todo_snippet_nodes = function(aliases)
   local cstring_cache
   local aliases_nodes = vim.tbl_map(function(alias)
-    return i(nil, alias)
+    return t(alias)
   end, aliases)
   -- format them into the actual snippet
   local comment_node = fmta("<><>(" .. author .. "): <> <>", {
@@ -66,7 +67,7 @@ local todo_snippet_nodes = function(aliases)
       cstring_cache = get_cstring()
       return cstring_cache[1]
     end),
-    c(1, aliases_nodes),
+    #aliases_nodes == 1 and i(1, aliases[1]) or c(1, aliases_nodes),
     i(2),
     f(function()
       return cstring_cache[2]
