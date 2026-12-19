@@ -155,7 +155,7 @@ Buffer-local LSP mappings are installed after a language server attaches:
 | ``<Leader>bf`` | First | **n** |
 | ``<Leader>bl`` | Last | **n** |
 | ``<Leader>ww`` | Toggle between open windows | **n** |
-| ``<leader>wd`` | Delete window | **n** |
+| ``<Leader>wd`` | Delete window | **n** |
 | ``<Leader>wh`` | Move to the left window | **n** |
 | ``<Leader>wl`` | Move to the right window | **n** |
 | ``<Leader>wj`` | Move to the bottom window | **n** |
@@ -167,8 +167,8 @@ Buffer-local LSP mappings are installed after a language server attaches:
 | ``<C-Left>`` | Decrease window width | **n** |
 | ``<C-Right>`` | Increase window width | **n** |
 | ``<Leader>?`` | KeyFinder | **n** |
-| ``j`` | Accelerated j | **n**, **x**, **o** |
-| ``k`` | Accelerated k | **n**, **x**, **o** |
+| ``j`` | Accelerated j | **n**, **x** |
+| ``k`` | Accelerated k | **n**, **x** |
 | ``<Leader>tb`` | [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim.git) Build current file | **n** |
 | ``<Leader>tr`` | [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim.git) Run current file | **n** |
 | ``<Leader>tx`` | [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim.git) Build and run current file | **n** |
@@ -201,8 +201,8 @@ Buffer-local LSP mappings are installed after a language server attaches:
 | ``<Leader>ag`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Live grep in files | **n** |
 | ``<Leader>Ag`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Search for string under cursor | **n**, **x** |
 | ``<Leader>bb`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) List open buffers | **n** |
-| ``<leader>bd`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Delete buffer | **n** |
-| ``<leader>bD`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Delete buffer (force) | **n** |
+| ``<Leader>bd`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Delete buffer | **n** |
+| ``<Leader>bD`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Delete buffer (force) | **n** |
 | ``<Leader>br`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Bazel run | **n** |
 | ``<Leader>bt`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Bazel test | **n** |
 | ``<Leader>bs`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Bazel build | **n** |
