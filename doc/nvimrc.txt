@@ -217,6 +217,15 @@ Buffer-local LSP mappings are installed after a language server attaches:
   <Leader>tx              asynctasks.vim Build and run  n
                           current file                  
 
+  cr                      coerce.nvim Coerce word       n
+
+  co                      coerce.nvim Coerce word (no   n
+                          LSP)                          
+
+  gC                      coerce.nvim Coerce motion     n
+
+  gC                      coerce.nvim Coerce selection  x
+
   <Leader>fm              conform.nvim Format buffer    n, v
 
   s                       flash.nvim Flash              n, x, o
@@ -242,12 +251,6 @@ Buffer-local LSP mappings are installed after a language server attaches:
 
   <leader>sr              grug-far.nvim Search and      n, v
                           Replace                       
-
-  gc                      mini.comment Toggle line      n, x
-                          comment                       
-
-  gcc                     mini.comment Toggle line      n
-                          comment                       
 
   -                       mini.files Open mini.files    n
                           (parent directory)            
@@ -277,6 +280,12 @@ Buffer-local LSP mappings are installed after a language server attaches:
 
   gsn                     mini.surround Update          n
                           MiniSurround.config.n_lines   
+
+  <Leader>i               nvim-treesitter Treesitter    n, x
+                          Increment Selection           
+
+  <Leader>I               nvim-treesitter Treesitter    x
+                          Decrement Selection           
 
   <Leader>tl              outline.nvim Open or close    n
                           the outline window            
@@ -332,14 +341,6 @@ Buffer-local LSP mappings are installed after a language server attaches:
   <C-t>                   toggleterm.nvim Toggle        n
                           terminal                      
 
-  <Leader>i               tree-sitter-manager.nvim      n, x
-                          Treesitter Increment          
-                          Selection                     
-
-  <Leader>I               tree-sitter-manager.nvim      x
-                          Treesitter Decrement          
-                          Selection                     
-
   <leader>vv              venn.nvim Toggle draw box     n
   -----------------------------------------------------------------------------
 
@@ -349,7 +350,9 @@ PLUGINS                                                       *nvimrc-plugins*
 - asynctasks.vim <https://github.com/skywind3000/asynctasks.vim>
 - blink.cmp <https://github.com/saghen/blink.cmp>
 - blink.lib <https://github.com/saghen/blink.lib>
+- coerce.nvim <https://github.com/gregorias/coerce.nvim>
 - conform.nvim <https://github.com/stevearc/conform.nvim>
+- coop.nvim <https://github.com/gregorias/coop.nvim>
 - everforest <https://github.com/sainnhe/everforest>
 - fidget.nvim <https://github.com/j-hui/fidget.nvim>
 - flash.nvim <https://github.com/folke/flash.nvim>
@@ -361,11 +364,9 @@ PLUGINS                                                       *nvimrc-plugins*
 - lazy.nvim <https://github.com/folke/lazy.nvim>
 - lazydev.nvim <https://github.com/folke/lazydev.nvim>
 - lualine.nvim <https://github.com/nvim-lualine/lualine.nvim>
-- LuaSnip <https://github.com/L3MON4D3/LuaSnip>
 - mason-lspconfig.nvim <https://github.com/mason-org/mason-lspconfig.nvim>
 - mason.nvim <https://github.com/mason-org/mason.nvim>
 - mini.align <https://github.com/nvim-mini/mini.align>
-- mini.comment <https://github.com/nvim-mini/mini.comment>
 - mini.cursorword <https://github.com/nvim-mini/mini.cursorword>
 - mini.files <https://github.com/nvim-mini/mini.files>
 - mini.icons <https://github.com/nvim-mini/mini.icons>
@@ -380,15 +381,14 @@ PLUGINS                                                       *nvimrc-plugins*
 - nvim-lint <https://github.com/mfussenegger/nvim-lint>
 - nvim-lspconfig <https://github.com/neovim/nvim-lspconfig>
 - nvim-navic <https://github.com/SmiteshP/nvim-navic>
+- nvim-treesitter <https://github.com/nvim-treesitter/nvim-treesitter>
 - outline.nvim <https://github.com/hedyhli/outline.nvim>
 - plenary.nvim <https://github.com/nvim-lua/plenary.nvim>
 - schemastore.nvim <https://github.com/b0o/schemastore.nvim>
 - snacks.nvim <https://github.com/folke/snacks.nvim>
 - spring-boot.nvim <https://github.com/JavaHello/spring-boot.nvim>
 - toggleterm.nvim <https://github.com/akinsho/toggleterm.nvim>
-- tree-sitter-manager.nvim <https://github.com/romus204/tree-sitter-manager.nvim>
 - venn.nvim <https://github.com/jbyuki/venn.nvim>
-- vim-caser <https://github.com/arthurxavierx/vim-caser>
 - vim-diagon <https://github.com/willchao612/vim-diagon>
 - vim-matchup <https://github.com/andymass/vim-matchup>
 - vimtex <https://github.com/lervag/vimtex>
