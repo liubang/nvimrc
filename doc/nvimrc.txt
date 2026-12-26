@@ -374,10 +374,8 @@ PLUGINS                                                       *nvimrc-plugins*
 - mini.surround <https://github.com/nvim-mini/mini.surround>
 - mini.tabline <https://github.com/nvim-mini/mini.tabline>
 - neogen <https://github.com/danymat/neogen>
-- nui.nvim <https://github.com/MunifTanjim/nui.nvim>
-- nvim-dap <https://github.com/mfussenegger/nvim-dap>
 - nvim-highlight-colors <https://github.com/brenoprata10/nvim-highlight-colors>
-- nvim-java <https://github.com/nvim-java/nvim-java>
+- nvim-jdtls <https://github.com/mfussenegger/nvim-jdtls>
 - nvim-lint <https://github.com/mfussenegger/nvim-lint>
 - nvim-lspconfig <https://github.com/neovim/nvim-lspconfig>
 - nvim-navic <https://github.com/SmiteshP/nvim-navic>
