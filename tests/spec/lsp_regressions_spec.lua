@@ -374,4 +374,92 @@ describe("jdtls regressions", function()
       error(err, 0)
     end
   end)
+
+  it("handles workspace/executeClientCommand void and async commands with vim.NIL", function()
+    local config = java_config.jdtls_config()
+    local handler = config.handlers and config.handlers["workspace/executeClientCommand"]
+    assert.is_function(handler)
+
+    local original_commands = vim.lsp.commands
+    local original_get_client = vim.lsp.get_client_by_id
+    vim.lsp.commands = {
+      ["test.void"] = function()
+        -- Mimic spring_boot's void `vscode-spring-boot.ls.start` command.
+      end,
+      ["test.async_void"] = function()
+        local co = coroutine.running()
+        vim.defer_fn(function()
+          coroutine.resume(co)
+        end, 10)
+        coroutine.yield()
+      end,
+      ["test.value"] = function()
+        return { ok = true }
+      end,
+      ["test.client_override"] = function()
+        return "global"
+      end,
+      ["test.fail"] = function()
+        error("boom")
+      end,
+    }
+    vim.lsp.get_client_by_id = function()
+      return {
+        commands = {
+          ["test.client_override"] = function()
+            return "client"
+          end,
+        },
+      }
+    end
+
+    local ok, err = pcall(function()
+      local function invoke(command)
+        -- Mirror vim.lsp.rpc: run the handler inside a resumable coroutine and
+        -- read its return values once the coroutine finishes (after any yield).
+        local result, err, done
+        local co = coroutine.create(function()
+          result, err = handler(nil, { command = command, arguments = {} }, { client_id = 1 })
+          done = true
+        end)
+        assert.is_true(coroutine.resume(co))
+        vim.wait(1000, function()
+          return done == true
+        end, 10)
+        assert.is_true(done)
+        return result, err
+      end
+
+      local void_result, void_err = invoke("test.void")
+      assert.are.equal(vim.NIL, void_result)
+      assert.is_nil(void_err)
+
+      local async_result, async_err = invoke("test.async_void")
+      assert.are.equal(vim.NIL, async_result)
+      assert.is_nil(async_err)
+
+      local value_result, value_err = invoke("test.value")
+      assert.are.same({ ok = true }, value_result)
+      assert.is_nil(value_err)
+
+      local override_result, override_err = invoke("test.client_override")
+      assert.are.equal("client", override_result)
+      assert.is_nil(override_err)
+
+      local missing_result, missing_err = invoke("test.missing")
+      assert.is_nil(missing_result)
+      assert.are.equal(vim.lsp.protocol.ErrorCodes.MethodNotFound, missing_err.code)
+
+      local fail_result, fail_err = invoke("test.fail")
+      assert.is_nil(fail_result)
+      assert.are.equal(vim.lsp.protocol.ErrorCodes.InternalError, fail_err.code)
+      assert.truthy(fail_err.message:find("boom", 1, true))
+    end)
+
+    vim.lsp.commands = original_commands
+    vim.lsp.get_client_by_id = original_get_client
+    if not ok then
+      error(err, 0)
+    end
+  end)
 end)

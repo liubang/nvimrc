@@ -120,6 +120,35 @@ local function get_capabilities()
   return vim.lsp.protocol.make_client_capabilities()
 end
 
+--- Handle `workspace/executeClientCommand` on the jdtls client.
+--- nvim-jdtls's global handler returns `nil` for void commands such as
+--- spring-boot.nvim's `vscode-spring-boot.ls.start`, which Neovim rejects because
+--- a server request must receive either a result (`vim.NIL` for null) or an error.
+---@param _ any
+---@param params { command: string, arguments?: any[] }
+---@param ctx { client_id: integer }
+---@return any? result
+---@return lsp.ResponseError? err
+local function execute_client_command(_, params, ctx)
+  local client = vim.lsp.get_client_by_id(ctx.client_id) or {}
+  local client_commands = client.commands or {}
+  local global_commands = vim.lsp.commands or {}
+  local fn = client_commands[params.command] or global_commands[params.command]
+  if not fn then
+    return nil,
+      vim.lsp.rpc_response_error(
+        vim.lsp.protocol.ErrorCodes.MethodNotFound,
+        "Command " .. params.command .. " not supported on client"
+      )
+  end
+
+  local ok, result = pcall(fn, params.arguments, ctx)
+  if not ok then
+    return nil, vim.lsp.rpc_response_error(vim.lsp.protocol.ErrorCodes.InternalError, tostring(result))
+  end
+  return result == nil and vim.NIL or result
+end
+
 ---@param opts? { root_dir?: string, bundles?: string[], extended_capabilities?: table }
 M.jdtls_config = function(opts)
   opts = opts or {}
@@ -138,6 +167,9 @@ M.jdtls_config = function(opts)
     capabilities = get_capabilities(),
     before_init = before_init,
     on_attach = on_attach,
+    handlers = {
+      ["workspace/executeClientCommand"] = execute_client_command,
+    },
     init_options = {
       bundles = collect_bundles(opts.bundles),
       extendedClientCapabilities = extended,
