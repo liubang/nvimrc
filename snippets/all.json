@@ -1,0 +1,87 @@
+{
+  "time": {
+    "prefix": "time",
+    "body": "$CURRENT_HOUR:$CURRENT_MINUTE:$CURRENT_SECOND",
+    "description": "Current time (HH:MM:SS)"
+  },
+  "date": {
+    "prefix": "date",
+    "body": "$CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE",
+    "description": "Current date (YYYY-MM-DD)"
+  },
+  "datetime": {
+    "prefix": "datetime",
+    "body": "$CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE $CURRENT_HOUR:$CURRENT_MINUTE:$CURRENT_SECOND",
+    "description": "Current date and time"
+  },
+  "pwd": {
+    "prefix": "pwd",
+    "body": "$WORKSPACE_FOLDER",
+    "description": "Workspace folder path"
+  },
+  "uuid": {
+    "prefix": "uuid",
+    "body": "$UUID$0",
+    "description": "Random UUID v4"
+  },
+  "shrug": {
+    "prefix": "shrug",
+    "body": "¯\\\\_(ツ)_/¯",
+    "description": "Shrug kaomoji"
+  },
+  "angry": {
+    "prefix": "angry",
+    "body": "(╯°□°）╯︵ ┻━┻",
+    "description": "Table flip kaomoji"
+  },
+  "happy": {
+    "prefix": "happy",
+    "body": "ヽ(´▽`)/",
+    "description": "Happy kaomoji"
+  },
+  "sad": {
+    "prefix": "sad",
+    "body": "(－‸ლ)",
+    "description": "Sad kaomoji"
+  },
+  "confused": {
+    "prefix": "confused",
+    "body": "(｡･ω･｡)",
+    "description": "Confused kaomoji"
+  },
+  "todo": {
+    "prefix": "todo",
+    "body": "$LINE_COMMENT ${1:TODO}(liubang): $0",
+    "description": "TODO comment with author"
+  },
+  "wip": {
+    "prefix": "wip",
+    "body": "$LINE_COMMENT ${1:WIP}(liubang): $0",
+    "description": "WIP comment with author"
+  },
+  "fix": {
+    "prefix": "fix",
+    "body": "$LINE_COMMENT ${1|FIX,BUG,ISSUE,FIXIT|}(liubang): $0",
+    "description": "FIX/BUG/ISSUE comment with author"
+  },
+  "hack": {
+    "prefix": "hack",
+    "body": "$LINE_COMMENT ${1:HACK}(liubang): $0",
+    "description": "HACK comment with author"
+  },
+  "warn": {
+    "prefix": "warn",
+    "body": "$LINE_COMMENT ${1|WARN,WARNING|}(liubang): $0",
+    "description": "WARN comment with author"
+  },
+  "perf": {
+    "prefix": "perf",
+    "body": "$LINE_COMMENT ${1|PERF,PERFORMANCE,OPTIM,OPTIMIZE|}(liubang): $0",
+    "description": "PERF comment with author"
+  },
+  "note": {
+    "prefix": "note",
+    "body": "$LINE_COMMENT ${1|NOTE,INFO|}(liubang): $0",
+    "description": "NOTE/INFO comment with author"
+  }
+}

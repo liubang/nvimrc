@@ -1,4 +1,4 @@
--- Copyright (c) 2024 The Authors. All rights reserved.
+-- Copyright (c) 2026 The Authors. All rights reserved.
 --
 -- Licensed under the Apache License, Version 2.0 (the "License");
 -- you may not use this file except in compliance with the License.
@@ -14,20 +14,17 @@
 
 -- Authors: liubang (it.liubang@gmail.com)
 
-local ls = require("luasnip")
-local s = ls.snippet
-local t = ls.text_node
-
-local snippets = {
-  s("sloff", {
-    t({ "-- stylua: ignore start", "" }),
-  }),
-  s("slon", {
-    t({ "-- stylua: ignore end", "" }),
-  }),
-  s("sli", {
-    t({ "-- stylua: ignore", "" }),
-  }),
+return {
+  "gregorias/coerce.nvim",
+  version = "5.*",
+  dependencies = {
+    "gregorias/coop.nvim",
+  },
+  keys = {
+    { "cr", "<Plug>(coerce-normal)", mode = "n", remap = true, desc = "Coerce word" },
+    { "co", "<Plug>(coerce-normal-no-lsp)", mode = "n", remap = true, desc = "Coerce word (no LSP)" },
+    { "gC", "<Plug>(coerce-motion)", mode = "n", remap = true, desc = "Coerce motion" },
+    { "gC", "<Plug>(coerce-visual)", mode = "x", remap = true, desc = "Coerce selection" },
+  },
+  opts = {},
 }
-
-return snippets

@@ -175,6 +175,7 @@ local lsp_names = { --{{{
   bashls                 = "Bash",
   docker_language_server = "Docker",
   ts_ls                  = "TS",
+  vtsls                  = "TS",
   eslint                 = "ESLint",
   protols                = "Proto",
   neocmake               = "CMake",

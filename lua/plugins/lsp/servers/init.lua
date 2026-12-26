@@ -55,7 +55,7 @@ function M.setup()
   for _, server in ipairs({
     "thriftls", -- for thrift
     "tombi", -- for toml
-    "ts_ls",
+    "vtsls",
     "eslint",
     "bashls",
     "protols",

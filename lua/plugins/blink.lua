@@ -22,18 +22,26 @@ return {
 
   dependencies = {
     "saghen/blink.lib",
-    "L3MON4D3/LuaSnip",
+    "rafamadriz/friendly-snippets",
   },
   build = function()
-    require("blink.cmp").build():pwait()
+    local cmp = require("blink.cmp")
+    if vim.fn.executable("cargo") == 1 then
+      cmp.build():pwait()
+    else
+      cmp.download():pwait()
+    end
   end,
   opts_extend = {
     "sources.default",
   },
   opts = {
-    snippets = { preset = "luasnip" },
+    snippets = { preset = "default" },
     sources = {
-      default = { "lsp", "lazydev", "snippets", "buffer", "path" },
+      default = { "lsp", "path", "snippets", "buffer" },
+      per_filetype = {
+        lua = { inherit_defaults = true, "lazydev" },
+      },
       providers = {
         lazydev = {
           name = "LazyDev",
@@ -55,11 +63,6 @@ return {
       ghost_text = { enabled = false },
       list = {
         selection = { preselect = true, auto_insert = false },
-      },
-      menu = {
-        draw = {
-          columns = { { "kind_icon" }, { "label", "label_description", gap = 1 } },
-        },
       },
     },
     cmdline = {

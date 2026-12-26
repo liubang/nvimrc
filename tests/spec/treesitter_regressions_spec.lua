@@ -119,11 +119,13 @@ describe("treesitter regressions", function()
     }, calls)
   end)
 
-  it("keeps built-in parsers out of installation and disables automatic installs", function()
+  it("uses official nvim-treesitter main branch with explicit parser list", function()
     local spec = dofile(vim.fn.getcwd() .. "/lua/plugins/treesitter.lua")
 
-    assert.is_nil(spec.dependencies)
-    assert.is_false(spec.opts.auto_install)
+    assert.are.same("nvim-treesitter/nvim-treesitter", spec[1])
+    assert.are.same("main", spec.branch)
+    assert.is_false(spec.lazy)
+    assert.are.same(":TSUpdate", spec.build)
     assert.are.same({
       "go",
       "rust",
@@ -138,6 +140,5 @@ describe("treesitter regressions", function()
       "regex",
       "tlaplus",
     }, spec.opts.ensure_installed)
-    assert.are.same({ "c", "lua", "vim", "vimdoc", "query", "markdown", "markdown_inline" }, spec.opts.noauto_install)
   end)
 end)

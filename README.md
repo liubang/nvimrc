@@ -172,6 +172,10 @@ Buffer-local LSP mappings are installed after a language server attaches:
 | ``<Leader>tb`` | [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim.git) Build current file | **n** |
 | ``<Leader>tr`` | [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim.git) Run current file | **n** |
 | ``<Leader>tx`` | [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim.git) Build and run current file | **n** |
+| ``cr`` | [coerce.nvim](https://github.com/gregorias/coerce.nvim.git) Coerce word | **n** |
+| ``co`` | [coerce.nvim](https://github.com/gregorias/coerce.nvim.git) Coerce word (no LSP) | **n** |
+| ``gC`` | [coerce.nvim](https://github.com/gregorias/coerce.nvim.git) Coerce motion | **n** |
+| ``gC`` | [coerce.nvim](https://github.com/gregorias/coerce.nvim.git) Coerce selection | **x** |
 | ``<Leader>fm`` | [conform.nvim](https://github.com/stevearc/conform.nvim.git) Format buffer | **n**, **v** |
 | ``s`` | [flash.nvim](https://github.com/folke/flash.nvim.git) Flash | **n**, **x**, **o** |
 | ``S`` | [flash.nvim](https://github.com/folke/flash.nvim.git) Flash Treesitter | **n**, **x**, **o** |
@@ -183,8 +187,6 @@ Buffer-local LSP mappings are installed after a language server attaches:
 | ``<Leader>hs`` | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim.git) Stage the hunk at the cursor position | **n** |
 | ``<Leader>hr`` | [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim.git) Reset the lines of the hunk at the cursor position | **n** |
 | ``<leader>sr`` | [grug-far.nvim](https://github.com/MagicDuck/grug-far.nvim.git) Search and Replace | **n**, **v** |
-| ``gc`` | [mini.comment](https://github.com/nvim-mini/mini.comment.git) Toggle line comment | **n**, **x** |
-| ``gcc`` | [mini.comment](https://github.com/nvim-mini/mini.comment.git) Toggle line comment | **n** |
 | ``-`` | [mini.files](https://github.com/nvim-mini/mini.files.git) Open mini.files (parent directory) | **n** |
 | ``<leader>ft`` | [mini.files](https://github.com/nvim-mini/mini.files.git) Toggle mini.files (Directory of Current File) | **n** |
 | ``<leader>fT`` | [mini.files](https://github.com/nvim-mini/mini.files.git) Toggle mini.files (cwd) | **n** |
@@ -195,6 +197,8 @@ Buffer-local LSP mappings are installed after a language server attaches:
 | ``gsh`` | [mini.surround](https://github.com/nvim-mini/mini.surround.git) Highlight surrounding | **n** |
 | ``gsr`` | [mini.surround](https://github.com/nvim-mini/mini.surround.git) Replace surrounding | **n** |
 | ``gsn`` | [mini.surround](https://github.com/nvim-mini/mini.surround.git) Update `MiniSurround.config.n_lines` | **n** |
+| ``<Leader>i`` | [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter.git) Treesitter Increment Selection | **n**, **x** |
+| ``<Leader>I`` | [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter.git) Treesitter Decrement Selection | **x** |
 | ``<Leader>tl`` | [outline.nvim](https://github.com/hedyhli/outline.nvim.git) Open or close the outline window | **n** |
 | ``<Leader>ff`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Find files | **n** |
 | ``<Leader>rf`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Recent files | **n** |
@@ -218,8 +222,6 @@ Buffer-local LSP mappings are installed after a language server attaches:
 | ``<Leader>gb`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git blame (current line) | **n** |
 | ``<Leader>gB`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git branches | **n** |
 | ``<C-t>`` | [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim.git) Toggle terminal | **n** |
-| ``<Leader>i`` | [tree-sitter-manager.nvim](https://github.com/romus204/tree-sitter-manager.nvim.git) Treesitter Increment Selection | **n**, **x** |
-| ``<Leader>I`` | [tree-sitter-manager.nvim](https://github.com/romus204/tree-sitter-manager.nvim.git) Treesitter Decrement Selection | **x** |
 | ``<leader>vv`` | [venn.nvim](https://github.com/jbyuki/venn.nvim.git) Toggle draw box | **n** |
 
 <!-- keymaps:end -->
@@ -232,7 +234,9 @@ Buffer-local LSP mappings are installed after a language server attaches:
 - [asynctasks.vim](https://github.com/skywind3000/asynctasks.vim)
 - [blink.cmp](https://github.com/saghen/blink.cmp)
 - [blink.lib](https://github.com/saghen/blink.lib)
+- [coerce.nvim](https://github.com/gregorias/coerce.nvim)
 - [conform.nvim](https://github.com/stevearc/conform.nvim)
+- [coop.nvim](https://github.com/gregorias/coop.nvim)
 - [everforest](https://github.com/sainnhe/everforest)
 - [fidget.nvim](https://github.com/j-hui/fidget.nvim)
 - [flash.nvim](https://github.com/folke/flash.nvim)
@@ -244,11 +248,9 @@ Buffer-local LSP mappings are installed after a language server attaches:
 - [lazy.nvim](https://github.com/folke/lazy.nvim)
 - [lazydev.nvim](https://github.com/folke/lazydev.nvim)
 - [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim)
-- [LuaSnip](https://github.com/L3MON4D3/LuaSnip)
 - [mason-lspconfig.nvim](https://github.com/mason-org/mason-lspconfig.nvim)
 - [mason.nvim](https://github.com/mason-org/mason.nvim)
 - [mini.align](https://github.com/nvim-mini/mini.align)
-- [mini.comment](https://github.com/nvim-mini/mini.comment)
 - [mini.cursorword](https://github.com/nvim-mini/mini.cursorword)
 - [mini.files](https://github.com/nvim-mini/mini.files)
 - [mini.icons](https://github.com/nvim-mini/mini.icons)
@@ -263,15 +265,14 @@ Buffer-local LSP mappings are installed after a language server attaches:
 - [nvim-lint](https://github.com/mfussenegger/nvim-lint)
 - [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig)
 - [nvim-navic](https://github.com/SmiteshP/nvim-navic)
+- [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter)
 - [outline.nvim](https://github.com/hedyhli/outline.nvim)
 - [plenary.nvim](https://github.com/nvim-lua/plenary.nvim)
 - [schemastore.nvim](https://github.com/b0o/schemastore.nvim)
 - [snacks.nvim](https://github.com/folke/snacks.nvim)
 - [spring-boot.nvim](https://github.com/JavaHello/spring-boot.nvim)
 - [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim)
-- [tree-sitter-manager.nvim](https://github.com/romus204/tree-sitter-manager.nvim)
 - [venn.nvim](https://github.com/jbyuki/venn.nvim)
-- [vim-caser](https://github.com/arthurxavierx/vim-caser)
 - [vim-diagon](https://github.com/willchao612/vim-diagon)
 - [vim-matchup](https://github.com/andymass/vim-matchup)
 - [vimtex](https://github.com/lervag/vimtex)

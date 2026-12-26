@@ -46,7 +46,7 @@ describe("LSP defaults regressions", function()
     package.loaded["plugins.lsp.defaults"] = nil
   end)
 
-  it("runs upstream, common, and server on_attach callbacks in order", function()
+  it("runs upstream and server on_attach callbacks in order without double-wrapping", function()
     local client = {}
     upstream_configs.demo = {
       on_attach = function(received_client, bufnr)
@@ -55,37 +55,40 @@ describe("LSP defaults regressions", function()
       end,
     }
 
-    defaults.enable("demo", {
-      on_attach = function(received_client, bufnr)
-        assert.are.equal(client, received_client)
-        table.insert(calls, "server:" .. bufnr)
-      end,
-    })
+    local server_on_attach = function(received_client, bufnr)
+      assert.are.equal(client, received_client)
+      table.insert(calls, "server:" .. bufnr)
+    end
 
+    defaults.enable("demo", { on_attach = server_on_attach })
     assert.is_true(enabled_servers.demo)
     captured_configs.demo.on_attach(client, 7)
-    assert.are.same({ "upstream:7", "common:7", "server:7" }, calls)
+    assert.are.same({ "upstream:7", "server:7" }, calls)
+
+    -- Re-enabling with upstream already wrapped should not duplicate upstream calls
+    calls = {}
+    upstream_configs.demo = captured_configs.demo
+    defaults.enable("demo", { on_attach = server_on_attach })
+    captured_configs.demo.on_attach(client, 8)
+    assert.are.same({ "server:8" }, calls)
   end)
 
-  it("handles nil upstream and server on_attach callbacks", function()
-    upstream_configs.upstream_only = {
-      on_attach = function()
-        table.insert(calls, "upstream")
-      end,
-    }
+  it("registers shared mappings via LspAttach and skips redundant config writes", function()
+    defaults.setup()
+    local autocmds = vim.api.nvim_get_autocmds({ group = "VenuxLspAttach", event = "LspAttach" })
+    assert.are.same(1, #autocmds)
+
     defaults.enable("without_callbacks")
-    defaults.enable("upstream_only")
+    assert.is_true(enabled_servers.without_callbacks)
+    assert.is_nil(captured_configs.without_callbacks)
+
     defaults.enable("server_only", {
       on_attach = function()
         table.insert(calls, "server")
       end,
     })
-
-    captured_configs.without_callbacks.on_attach({}, 1)
-    captured_configs.upstream_only.on_attach({}, 2)
     captured_configs.server_only.on_attach({}, 3)
-
-    assert.are.same({ "common:1", "upstream", "common:2", "common:3", "server" }, calls)
+    assert.are.same({ "server" }, calls)
   end)
 
   it("skips LSP servers whose executable is unavailable", function()

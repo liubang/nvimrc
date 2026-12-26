@@ -76,16 +76,21 @@ local function set_fold(buf)
   end
 end
 
--- 大文件降级：禁用 treesitter highlight，fold 回退为 indent
-local function setup_large_file_protection()
+-- Treesitter 高亮与大文件降级：小文件自动启用内置高亮，大文件停止高亮并回退 indent fold
+local function setup_highlight_and_large_file()
   vim.api.nvim_create_autocmd("FileType", {
     group = vim.api.nvim_create_augroup("TreesitterLargeFile", { clear = true }),
     callback = function(ev)
       local buf = ev.buf
+      if SKIP_FOLD_FILETYPES[vim.bo[buf].filetype] or SKIP_FOLD_BUFTYPES[vim.bo[buf].buftype] then
+        return
+      end
       if is_large_file(buf) then
         vim.treesitter.stop(buf)
         set_fold(buf)
+        return
       end
+      pcall(vim.treesitter.start, buf)
     end,
   })
 end
@@ -115,7 +120,10 @@ end
 
 --- 初始化内置 treesitter 相关配置
 function M.setup()
-  setup_large_file_protection()
+  vim.treesitter.language.register("sql", "hql")
+  vim.treesitter.language.register("sql", "tql")
+  vim.treesitter.language.register("tlaplus", "tla")
+  setup_highlight_and_large_file()
   setup_fold()
   setup_incremental_selection()
 end

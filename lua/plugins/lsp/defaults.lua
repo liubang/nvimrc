@@ -17,25 +17,21 @@
 local M = {}
 
 local configured = false
-
-local function get_capabilities()
-  local ok, blink = pcall(require, "blink.cmp")
-  if ok and blink.get_lsp_capabilities then
-    return blink.get_lsp_capabilities()
-  end
-  return vim.lsp.protocol.make_client_capabilities()
-end
+local composed_callbacks = setmetatable({}, { __mode = "k" })
 
 local function compose_on_attach(upstream_on_attach, server_on_attach)
-  return function(client, bufnr)
-    if upstream_on_attach then
-      upstream_on_attach(client, bufnr)
-    end
-    M.on_attach(client, bufnr)
-    if server_on_attach then
-      server_on_attach(client, bufnr)
-    end
+  if not server_on_attach then
+    return upstream_on_attach
   end
+  if not upstream_on_attach or composed_callbacks[upstream_on_attach] then
+    return server_on_attach
+  end
+  local wrapped = function(client, bufnr)
+    upstream_on_attach(client, bufnr)
+    server_on_attach(client, bufnr)
+  end
+  composed_callbacks[wrapped] = true
+  return wrapped
 end
 
 function M.on_attach(_, bufnr)
@@ -69,15 +65,9 @@ function M.on_attach(_, bufnr)
 end
 
 function M.extend(server_opts, upstream_on_attach)
-  server_opts = server_opts or {}
-
-  local merged = vim.tbl_deep_extend("force", {
-    capabilities = get_capabilities(),
-  }, server_opts)
-
-  merged.on_attach = compose_on_attach(upstream_on_attach, server_opts.on_attach)
-
-  return merged
+  server_opts = server_opts and vim.deepcopy(server_opts) or {}
+  server_opts.on_attach = compose_on_attach(upstream_on_attach, server_opts.on_attach)
+  return server_opts
 end
 
 function M.command(server, server_opts)
@@ -100,9 +90,11 @@ function M.enable(server, server_opts)
     return false, command
   end
 
-  local upstream = vim.lsp.config[server]
-  local upstream_on_attach = upstream and upstream.on_attach or nil
-  vim.lsp.config(server, M.extend(server_opts, upstream_on_attach))
+  if server_opts and next(server_opts) ~= nil then
+    local upstream = vim.lsp.config[server]
+    local upstream_on_attach = upstream and upstream.on_attach or nil
+    vim.lsp.config(server, M.extend(server_opts, upstream_on_attach))
+  end
   vim.lsp.enable(server)
   return true, command
 end
@@ -112,6 +104,14 @@ function M.setup()
     return
   end
   configured = true
+
+  vim.api.nvim_create_autocmd("LspAttach", {
+    group = vim.api.nvim_create_augroup("VenuxLspAttach", { clear = true }),
+    callback = function(args)
+      local client = vim.lsp.get_client_by_id(args.data.client_id)
+      M.on_attach(client, args.buf)
+    end,
+  })
 
   vim.diagnostic.config({
     source = true,

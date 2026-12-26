@@ -1,0 +1,26 @@
+{
+  "sloff": {
+    "prefix": "sloff",
+    "body": [
+      "-- stylua: ignore start",
+      "$0"
+    ],
+    "description": "Disable stylua block"
+  },
+  "slon": {
+    "prefix": "slon",
+    "body": [
+      "-- stylua: ignore end",
+      "$0"
+    ],
+    "description": "Enable stylua block"
+  },
+  "sli": {
+    "prefix": "sli",
+    "body": [
+      "-- stylua: ignore",
+      "$0"
+    ],
+    "description": "Ignore next line in stylua"
+  }
+}

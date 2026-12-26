@@ -30,11 +30,27 @@ describe("plugin regressions", function()
   it("uses supported lazy-loading triggers and option keys", function()
     local blink = load_spec("lua/plugins/blink.lua")
     assert.are.same({ "BufReadPre", "BufNewFile", "InsertEnter", "CmdlineEnter" }, blink.event)
+    assert.are.same("default", blink.opts.snippets.preset)
+    assert.is_true(blink.opts.completion.list.selection.preselect)
+    assert.is_false(blink.opts.completion.documentation.auto_show)
+    assert.is_false(blink.opts.signature.enabled)
+    assert.is_false(vim.tbl_contains(blink.opts.sources.default, "lazydev"))
+    assert.is_true(vim.tbl_contains(blink.opts.sources.per_filetype.lua, "lazydev"))
 
-    local caser = load_spec("lua/plugins/vim-caser.lua")
-    for _, key in ipairs(caser.keys) do
+    local coerce = load_spec("lua/plugins/coerce.lua")
+    assert.are.same("5.*", coerce.version)
+    for _, key in ipairs(coerce.keys) do
       assert.are_not.same("gs", key[1])
+      assert.is_nil(key[1]:match("^gc"))
+      assert.is_true(key.remap)
     end
+
+    local matchup = load_spec("lua/plugins/vim-matchup.lua")
+    assert.is_function(matchup.init)
+    assert.is_nil(matchup.config)
+
+    local neogen = load_spec("lua/plugins/neogen.lua")
+    assert.are.same("nvim", neogen.opts.snippet_engine)
 
     local vimtex = load_spec("lua/plugins/vimtex.lua")[1]
     assert.is_false(vimtex.lazy)
@@ -272,7 +288,7 @@ describe("plugin regressions", function()
       "ruff",
       "jsonls",
       "yamlls",
-      "ts_ls",
+      "vtsls",
       "eslint",
       "bashls",
       "texlab",
@@ -331,10 +347,18 @@ describe("plugin regressions", function()
     vim.ui.select = original_select
   end)
 
-  it("reapplies mini.cursorword highlights after ColorScheme", function()
+  it("removes mini.comment and reapplies mini.cursorword highlights after ColorScheme", function()
+    local snacks = load_spec("lua/plugins/snacks.lua")
+    assert.is_false(snacks.opts.words.enabled)
+
+    local mini = load_spec("lua/plugins/mini.lua")
+    for _, spec in ipairs(mini) do
+      assert.are_not.same("nvim-mini/mini.comment", spec[1])
+    end
+
     local cursorword = { setup = function() end }
     with_modules({ ["mini.cursorword"] = cursorword }, function()
-      local spec = find_plugin(load_spec("lua/plugins/mini.lua"), "nvim-mini/mini.cursorword")
+      local spec = find_plugin(mini, "nvim-mini/mini.cursorword")
       spec.config()
       vim.api.nvim_set_hl(0, "MiniCursorword", {})
       vim.api.nvim_exec_autocmds("ColorScheme", { pattern = "Regression" })

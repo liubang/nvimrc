@@ -34,5 +34,16 @@ return {
         vim.notify("Cargo workspace reloaded")
       end, buf)
     end, { desc = "Reload current cargo workspace" })
+
+    vim.api.nvim_create_autocmd("LspDetach", {
+      group = vim.api.nvim_create_augroup("conf_lsp_attach_detach", { clear = false }),
+      buf = buf,
+      callback = function(args)
+        if args.data.client_id == client.id then
+          pcall(vim.api.nvim_buf_del_user_command, buf, "LspCargoReload")
+          return true
+        end
+      end,
+    })
   end,
 }

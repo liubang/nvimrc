@@ -14,39 +14,58 @@
 
 -- Authors: liubang (it.liubang@gmail.com)
 
--- Parser 管理：tree-sitter-manager.nvim（Neovim 0.12 内置 Treesitter 的轻量 parser 管理器）
--- 提供 :TSManager 交互式 TUI 界面安装/删除/更新 parser
--- 需要系统安装：tree-sitter CLI、git、C 编译器
+-- Official nvim-treesitter (main branch for Neovim 0.12+).
+-- Manages parsers and queries; highlighting, folding, and selection use Neovim 0.12 built-ins.
+local ensure_installed = {
+  "go",
+  "rust",
+  "python",
+  "java",
+  "json",
+  "proto",
+  "gomod",
+  "gosum",
+  "gowork",
+  "sql",
+  "regex",
+  "tlaplus",
+}
+
+local function install_missing(ts)
+  local missing = vim.tbl_filter(function(lang)
+    return #vim.api.nvim_get_runtime_file("parser/" .. lang .. ".*", false) == 0
+  end, ensure_installed)
+  if #missing > 0 then
+    ts.install(missing)
+  end
+end
+
 return {
-  "romus204/tree-sitter-manager.nvim",
-  cmd = { "TSManager" },
-  event = { "BufReadPre", "BufNewFile" },
+  "nvim-treesitter/nvim-treesitter",
+  branch = "main",
+  lazy = false,
+  build = ":TSUpdate",
   keys = {
     { "<Leader>i", desc = "Treesitter Increment Selection" },
     { "<Leader>i", desc = "Treesitter Increment Selection", mode = "x" },
     { "<Leader>I", desc = "Treesitter Decrement Selection", mode = "x" },
   },
-  config = function(_, opts)
-    require("tree-sitter-manager").setup(opts)
-    require("venux.treesitter").setup()
-  end,
   opts = {
-    ensure_installed = {
-      "go",
-      "rust",
-      "python",
-      "java",
-      "json",
-      "proto",
-      "gomod",
-      "gosum",
-      "gowork",
-      "sql",
-      "regex",
-      "tlaplus",
-    },
-    auto_install = false,
-    noauto_install = { "c", "lua", "vim", "vimdoc", "query", "markdown", "markdown_inline" },
-    highlight = true,
+    ensure_installed = ensure_installed,
   },
+  config = function()
+    local ts = require("nvim-treesitter")
+    ts.setup({})
+    require("venux.treesitter").setup()
+
+    vim.api.nvim_create_user_command("TSInstallMissing", function()
+      install_missing(ts)
+    end, { desc = "Install missing configured Treesitter parsers" })
+
+    if #vim.api.nvim_list_uis() > 0 and vim.fn.executable("tree-sitter") == 1 then
+      vim.schedule(function()
+        install_missing(ts)
+      end)
+    end
+  end,
 }

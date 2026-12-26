@@ -62,7 +62,7 @@ return {
           "ruff",
           "jsonls",
           "yamlls",
-          "ts_ls",
+          "vtsls",
           "eslint",
           "bashls",
           "texlab",

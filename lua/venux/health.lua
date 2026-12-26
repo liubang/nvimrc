@@ -79,8 +79,8 @@ M.check = function()
       severity = "warn",
     },
     {
-      bin = "typescript-language-server",
-      name = "TypeScript language server",
+      bin = "vtsls",
+      name = "vtsls (TypeScript language server)",
       advice = "Install via mason (:Mason)",
       severity = "warn",
     },

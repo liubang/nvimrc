@@ -1,0 +1,45 @@
+{
+  "cfoff": {
+    "prefix": "cfoff",
+    "body": "// clang-format off",
+    "description": "Disable clang-format"
+  },
+  "cfon": {
+    "prefix": "cfon",
+    "body": "// clang-format on",
+    "description": "Enable clang-format"
+  },
+  "noline": {
+    "prefix": "noline",
+    "body": "// NOLINTNEXTLINE",
+    "description": "clang-tidy NOLINTNEXTLINE"
+  },
+  "nolint": {
+    "prefix": "nolint",
+    "body": "// NOLINT",
+    "description": "clang-tidy NOLINT"
+  },
+  "nodisc": {
+    "prefix": "nodisc",
+    "body": "[[nodiscard]]",
+    "description": "C++ [[nodiscard]] attribute"
+  },
+  "munused": {
+    "prefix": "munused",
+    "body": "[[maybe_unused]]",
+    "description": "C++ [[maybe_unused]] attribute"
+  },
+  "fall": {
+    "prefix": "fall",
+    "body": "[[fallthrough]]",
+    "description": "C++ [[fallthrough]] attribute"
+  },
+  "once": {
+    "prefix": "once",
+    "body": [
+      "#pragma once",
+      "$0"
+    ],
+    "description": "#pragma once header guard"
+  }
+}

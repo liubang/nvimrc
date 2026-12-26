@@ -17,7 +17,7 @@
 return {
   "andymass/vim-matchup", -- {{{
   event = { "BufReadPost", "BufNewFile" },
-  config = function()
+  init = function()
     vim.g.matchup_matchparen_offscreen = {}
     vim.g.matchup_matchparen_deferred = 1
   end,
