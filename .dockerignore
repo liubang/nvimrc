@@ -3,5 +3,6 @@
 
 # Exclude development-only files from the runtime image.
 docker
+lua/tests
 scratch
 static

@@ -18,10 +18,8 @@
 -- Debugging UI and keymaps are intentionally omitted; the Java debug adapter is disabled.
 
 return {
-  { "nvim-neotest/nvim-nio" },
   {
     "mfussenegger/nvim-dap",
-    dependencies = { "nvim-neotest/nvim-nio" },
     config = function()
       require("dap")
     end,

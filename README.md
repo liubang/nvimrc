@@ -263,7 +263,6 @@ Buffer-local LSP mappings are installed after a language server attaches:
 - [nvim-lint](https://github.com/mfussenegger/nvim-lint)
 - [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig)
 - [nvim-navic](https://github.com/SmiteshP/nvim-navic)
-- [nvim-nio](https://github.com/nvim-neotest/nvim-nio)
 - [outline.nvim](https://github.com/hedyhli/outline.nvim)
 - [plenary.nvim](https://github.com/nvim-lua/plenary.nvim)
 - [schemastore.nvim](https://github.com/b0o/schemastore.nvim)

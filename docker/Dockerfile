@@ -54,10 +54,11 @@ RUN apt update &&                          \
     g++                                    \
     pkg-config                             \
     unzip                                  \
-    lua5.3                                 \
+    fd-find                                \
     nodejs                                 \
     ripgrep                                \
     golang-go &&                           \
+    ln -sf /usr/bin/fdfind /usr/local/bin/fd && \
     apt clean &&                           \
     rm -rf /var/lib/apt/lists/*
 
@@ -75,12 +76,9 @@ RUN groupdel users                                              \
 COPY --chown=neovim:neovim . "${HOME}/.config/nvim/"
 
 USER neovim
-ENV PYTHON3_HOST_PROG="${HOME}/.venv/bin/python"
 ENV PATH=/opt/app/nvim/bin:$PATH
 
 RUN mkdir -p $HOME/workspace &&             \
-    python3 -m venv $HOME/.venv &&          \
-    $PYTHON3_HOST_PROG -m pip install --no-cache-dir pynvim && \
     go env -w GO111MODULE=on &&             \
     go env -w GOPATH=$HOME/.go &&                    \
     nvim --headless +'Lazy! sync'                     \

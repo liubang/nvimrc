@@ -26,5 +26,19 @@ return {
   -- Title-Dash/Title-Kebab: gsK
   -- dot.case:               gs.
   "arthurxavierx/vim-caser",
-  keys = { { "gs", mode = { "n", "x" } } },
+  keys = {
+    { "gsm", mode = { "n", "x" } },
+    { "gsp", mode = { "n", "x" } },
+    { "gsc", mode = { "n", "x" } },
+    { "gs_", mode = { "n", "x" } },
+    { "gsu", mode = { "n", "x" } },
+    { "gsU", mode = { "n", "x" } },
+    { "gst", mode = { "n", "x" } },
+    { "gss", mode = { "n", "x" } },
+    { "gs<Space>", mode = { "n", "x" } },
+    { "gs-", mode = { "n", "x" } },
+    { "gsk", mode = { "n", "x" } },
+    { "gsK", mode = { "n", "x" } },
+    { "gs.", mode = { "n", "x" } },
+  },
 }

@@ -214,21 +214,35 @@ function M.copy_right_apache()
       end
     end
 
-    -- Forward: walk down from the anchor, include contiguous
-    -- comment / blank lines until we hit real code.
+    -- Forward: walk down from the anchor through the license block and its
+    -- optional Authors/Created metadata without consuming unrelated user
+    -- comments that follow the header.
     local head_end = anchor
+    local license_ended = false
     while head_end <= #lines do
-      if is_comment_or_blank(lines[head_end], c) then
-        head_end = head_end + 1
-      else
+      local line = lines[head_end]
+      local trimmed = vim.trim(line)
+      if not is_comment_or_blank(line, c) then
         break
+      end
+      if license_ended then
+        if trimmed == "" or trimmed:find("Authors:", 1, true) or trimmed:find("Created:", 1, true) then
+          head_end = head_end + 1
+        else
+          break
+        end
+      else
+        if trimmed:find("limitations under the License%.") then
+          license_ended = true
+        end
+        head_end = head_end + 1
       end
     end
 
     -- Extract old Created timestamp from the existing header block
     -- so we preserve the original creation time across updates.
     local old_created = nil
-    for i = head_start, head_end do
+    for i = head_start, head_end - 1 do
       old_created = extract_created({ lines[i] })
       if old_created then
         break

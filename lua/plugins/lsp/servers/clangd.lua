@@ -72,7 +72,10 @@ local function get_clangd_cmd()
   }
   if not require("venux.utils.util").is_mac then
     table.insert(cmd, "--malloc-trim")
-    table.insert(cmd, "--query-driver=" .. get_default_drivers({ "clang++", "clang", "gcc", "g++" }))
+    local drivers = get_default_drivers({ "clang++", "clang", "gcc", "g++" })
+    if drivers ~= "" then
+      table.insert(cmd, "--query-driver=" .. drivers)
+    end
   end
   return cmd
 end

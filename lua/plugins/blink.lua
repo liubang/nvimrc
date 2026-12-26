@@ -16,9 +16,9 @@
 
 return {
   "saghen/blink.cmp",
-  -- BufReadPre loads blink before LSP clients initialize so they receive its
-  -- capabilities; the other events also cover insert and cmdline-only sessions.
-  event = { "BufReadPre", "InsertEnter", "CmdlineEnter" },
+  -- BufReadPre/BufNewFile loads blink before LSP clients initialize so they
+  -- receive its capabilities; the other events cover insert and cmdline sessions.
+  event = { "BufReadPre", "BufNewFile", "InsertEnter", "CmdlineEnter" },
 
   dependencies = {
     "saghen/blink.lib",

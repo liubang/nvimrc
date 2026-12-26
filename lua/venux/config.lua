@@ -15,17 +15,6 @@
 -- Authors: liubang (it.liubang@gmail.com)
 
 return {
-  lsp = {
-    diagnostic = {
-      -- stylua: ignore
-      icons= {
-        Error = " ",
-        Warn  = " ",
-        Info  = " ",
-        Hint  = " ",
-      },
-    },
-  },
   -- stylua: ignore
   kinds = {
     Function      = "󰘧 ",
@@ -47,7 +36,7 @@ return {
     Method        = " ",
     Module        = " ",
     Namespace     = " ",
-    Null          = "ﳠ ",
+    Null          = "󰟢 ",
     Number        = "󱌨 ",
     Object        = " ",
     Operator      = "󱓉 ",

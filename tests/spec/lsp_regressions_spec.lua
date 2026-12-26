@@ -149,6 +149,73 @@ describe("LSP server settings regressions", function()
     assert.is_nil(gopls.completionDocumentation)
   end)
 
+  it("resolves gopls local module per root without mutating shared settings", function()
+    local base = vim.fn.tempname()
+    local mod_a = base .. "/a"
+    local mod_b = base .. "/b"
+    vim.fn.mkdir(mod_a, "p")
+    vim.fn.mkdir(mod_b, "p")
+    vim.fn.writefile({ "module example.com/alpha" }, mod_a .. "/go.mod")
+    vim.fn.writefile({ "module example.com/beta" }, mod_b .. "/go.mod")
+
+    local config = load_server("gopls")
+    local first = { root_dir = mod_a, settings = config.settings }
+    local second = { root_dir = mod_b, settings = config.settings }
+    config.before_init({}, first)
+    config.before_init({}, second)
+
+    vim.fn.delete(base, "rf")
+
+    assert.are.same("example.com/alpha", first.settings.gopls["local"])
+    assert.are.same("example.com/beta", second.settings.gopls["local"])
+    assert.is_nil(config.settings.gopls["local"])
+  end)
+
+  it("loads schemastore lazily in jsonls and yamlls before_init", function()
+    local original_schemastore = package.loaded["schemastore"]
+    local json_calls, yaml_calls = 0, 0
+    package.loaded["schemastore"] = {
+      json = {
+        schemas = function()
+          json_calls = json_calls + 1
+          return { { name = "json-schema" } }
+        end,
+      },
+      yaml = {
+        schemas = function()
+          yaml_calls = yaml_calls + 1
+          return { ["https://example.test/schema.json"] = "*.yaml" }
+        end,
+      },
+    }
+
+    local ok, err = pcall(function()
+      local jsonls = load_server("jsonls")
+      local yamlls = load_server("yamlls")
+      assert.are.same(0, json_calls)
+      assert.are.same(0, yaml_calls)
+      assert.is_nil(jsonls.settings.json.schemas)
+      assert.is_nil(yamlls.settings.yaml.schemas)
+
+      local json_client_cfg = { settings = jsonls.settings }
+      local yaml_client_cfg = { settings = yamlls.settings }
+      jsonls.before_init({}, json_client_cfg)
+      yamlls.before_init({}, yaml_client_cfg)
+
+      assert.are.same(1, json_calls)
+      assert.are.same(1, yaml_calls)
+      assert.are.same({ { name = "json-schema" } }, json_client_cfg.settings.json.schemas)
+      assert.are.same({ ["https://example.test/schema.json"] = "*.yaml" }, yaml_client_cfg.settings.yaml.schemas)
+      assert.is_nil(jsonls.settings.json.schemas)
+      assert.is_nil(yamlls.settings.yaml.schemas)
+    end)
+
+    package.loaded["schemastore"] = original_schemastore
+    if not ok then
+      error(err, 0)
+    end
+  end)
+
   it("enables clangd for doxygen C and C++ buffers", function()
     local config = load_server("clangd")
 

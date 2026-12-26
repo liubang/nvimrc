@@ -100,8 +100,7 @@ describe("core compatibility regressions", function()
         local map = vim.fn.maparg("q", "n", false, true)
         return map.buffer == 1 and map.desc == "Quit buffer"
       end)
-      vim.api.nvim_exec_autocmds("BufNewFile", { pattern = "core-regression" })
-      local writes = vim.api.nvim_get_autocmds({ event = "BufWritePre", buffer = buf })
+      local writes = vim.api.nvim_get_autocmds({ group = "SPECIAL_SETTINGS", event = "BufWritePre" })
       assert.are.same(1, #writes)
       vim.api.nvim_exec_autocmds("TextYankPost", {})
     end)
@@ -115,6 +114,29 @@ describe("core compatibility regressions", function()
     assert.are.same(1, map.buffer)
     assert.are.same("Quit buffer", map.desc)
     assert.is_true(yank_called)
+  end)
+
+  it("keeps Normal <Tab> free for <C-i> jumplist navigation and avoids duplicate CR in visual move", function()
+    local saved_tab = save_keymap("n", "<Tab>")
+    local saved_sj = save_keymap("x", "<S-j>")
+    local saved_sk = save_keymap("x", "<S-k>")
+    pcall(vim.keymap.del, "n", "<Tab>")
+
+    local ok, err = pcall(dofile, ROOT .. "/lua/venux/mappings.lua")
+    local tab_map = vim.fn.maparg("<Tab>", "n", false, true)
+    local sj_map = vim.fn.maparg("<S-j>", "x", false, true)
+    local sk_map = vim.fn.maparg("<S-k>", "x", false, true)
+
+    restore_keymap("n", "<Tab>", saved_tab)
+    restore_keymap("x", "<S-j>", saved_sj)
+    restore_keymap("x", "<S-k>", saved_sk)
+    if not ok then
+      error(err, 0)
+    end
+
+    assert.are.same({}, tab_map)
+    assert.is_nil(sj_map.rhs:find("<CR><CR>", 1, true))
+    assert.is_nil(sk_map.rhs:find("<CR><CR>", 1, true))
   end)
 end)
 
@@ -156,6 +178,25 @@ describe("file header regressions", function()
       assert.are.same(1, count_exact_line(lines, prologue[2]))
       assert.are.same("print('ok')", lines[#lines])
       assert.is_true(lines[3]:find("Copyright %(c%)") ~= nil)
+    end)
+    wipe_buffer(buf)
+    if not ok then
+      error(err, 0)
+    end
+  end)
+
+  it("preserves user comments after an existing Apache header when updating", function()
+    local buf = make_buffer("lua", {
+      "-- Module documentation comment",
+      "local M = {}",
+      "return M",
+    })
+    local ok, err = pcall(function()
+      comment.copy_right_apache()
+      comment.copy_right_apache()
+      local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, true)
+      assert.are.same(1, count_exact_line(lines, "-- Module documentation comment"))
+      assert.are.same("local M = {}", lines[#lines - 1])
     end)
     wipe_buffer(buf)
     if not ok then

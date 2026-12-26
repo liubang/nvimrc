@@ -31,6 +31,7 @@ vim.opt.hlsearch = true
 vim.opt.writebackup = false
 vim.opt.backup = false
 vim.opt.swapfile = false
+vim.opt.undofile = true
 vim.opt.shiftround = true
 vim.opt.timeout = true
 vim.opt.ttimeout = true

@@ -24,8 +24,6 @@ vim.keymap.set("x", "m", "<Nop>")
 -- some useful keymaps {{{
 vim.keymap.set("x", "<Tab>", ">gv|")
 vim.keymap.set("x", "<S-Tab>", "<gv")
-vim.keymap.set("n", "<Tab>", ">>_")
-vim.keymap.set("n", "<S-Tab>", "<<_")
 
 -- https://github.com/mhinz/vim-galore#saner-behavior-of-n-and-n
 vim.keymap.set("n", "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next search result" })
@@ -38,8 +36,8 @@ vim.keymap.set("o", "N", "'nN'[v:searchforward]", { expr = true, desc = "Previou
 -- Move Lines
 vim.keymap.set("n", "<S-j>", [[:<c-u>execute 'm +'. v:count1<cr>==]], { silent = true, desc = "Move lines down" })
 vim.keymap.set("n", "<S-k>", [[:<c-u>execute 'm -1-'. v:count1<cr>==]], { silent = true, desc = "Move lines up" })
-vim.keymap.set("x", "<S-j>", [[:m '>+1<CR><CR>gv=gv]], { silent = true, desc = "Move lines down" })
-vim.keymap.set("x", "<S-k>", [[:m '<-2<CR><CR>gv=gv]], { silent = true, desc = "Move lines up" })
+vim.keymap.set("x", "<S-j>", [[:m '>+1<CR>gv=gv]], { silent = true, desc = "Move lines down" })
+vim.keymap.set("x", "<S-k>", [[:m '<-2<CR>gv=gv]], { silent = true, desc = "Move lines up" })
 
 vim.keymap.set("n", "<Esc><Esc>", ":noh<CR>", { silent = true, desc = "Clear hlsearch" })
 vim.keymap.set("x", "/", "<Esc>/\\%V", { desc = "Search in visually selected region" })

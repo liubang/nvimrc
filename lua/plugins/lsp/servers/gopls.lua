@@ -46,9 +46,10 @@ return {
   -- config.root_dir is already resolved and settings mutations still make
   -- it into the initialize request.
   before_init = function(_, config)
-    config.settings = config.settings or {}
-    config.settings.gopls = config.settings.gopls or {}
-    config.settings.gopls["local"] = get_module_name(config.root_dir)
+    local settings = vim.deepcopy(config.settings or {})
+    settings.gopls = settings.gopls or {}
+    settings.gopls["local"] = get_module_name(config.root_dir)
+    config.settings = settings
   end,
   settings = {
     gopls = {

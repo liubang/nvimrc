@@ -32,6 +32,15 @@ local function resolve_java_home()
     return env_home
   end
 
+  local java_path = vim.fn.exepath("java")
+  if java_path ~= "" then
+    local real_java = vim.uv.fs_realpath(java_path) or java_path
+    local candidate = vim.fs.dirname(vim.fs.dirname(real_java))
+    if candidate:find("25", 1, true) and java_home_valid(candidate) then
+      return candidate
+    end
+  end
+
   if vim.fn.executable("mise") == 1 then
     local ok, out = pcall(vim.fn.systemlist, { "mise", "where", "java@temurin-25" })
     if ok and vim.v.shell_error == 0 and out and out[1] and java_home_valid(out[1]) then

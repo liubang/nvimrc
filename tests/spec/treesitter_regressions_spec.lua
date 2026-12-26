@@ -84,6 +84,24 @@ describe("treesitter regressions", function()
     assert.are.same("0", vim.wo.foldexpr)
   end)
 
+  it("preserves marker folds and diff mode folds", function()
+    local buf = new_buffer()
+    vim.bo[buf].filetype = "lua"
+    vim.wo.foldmethod = "marker"
+    vim.wo.foldexpr = "0"
+
+    display(buf)
+
+    assert.are.same("marker", vim.wo.foldmethod)
+    assert.are.same("0", vim.wo.foldexpr)
+
+    vim.wo.foldmethod = "diff"
+    vim.wo.diff = true
+    vim.api.nvim_exec_autocmds("BufWinEnter", { buffer = buf })
+    assert.are.same("diff", vim.wo.foldmethod)
+    vim.wo.diff = false
+  end)
+
   it("delegates selection mappings to the built-in parent and child API", function()
     local calls = {}
     vim.treesitter.select = function(target, count)

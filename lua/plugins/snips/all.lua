@@ -62,7 +62,7 @@ local todo_snippet_nodes = function(aliases)
     return t(alias)
   end, aliases)
   -- format them into the actual snippet
-  local comment_node = fmta("<><>(" .. author .. "): <> <>", {
+  local comment_node = fmta("<><>(" .. author .. "): <><>", {
     f(function()
       cstring_cache = get_cstring()
       return cstring_cache[1]
@@ -70,7 +70,8 @@ local todo_snippet_nodes = function(aliases)
     #aliases_nodes == 1 and i(1, aliases[1]) or c(1, aliases_nodes),
     i(2),
     f(function()
-      return cstring_cache[2]
+      local close = (cstring_cache or get_cstring())[2]
+      return close ~= "" and (" " .. close) or ""
     end),
   })
   return comment_node
@@ -83,7 +84,6 @@ local todo_snippet = function(context, aliases, opts)
   if not context.trig then
     return error("context doesn't include a `trig` key which is mandatory", 2)
   end
-  opts.ctype = opts.ctype or 1
   local alias_string = table.concat(aliases, "|")
   context.name = context.name or (alias_string .. " comment")
   context.dscr = context.dscr or (alias_string .. " comment with a signature-mark")
@@ -99,12 +99,6 @@ local todo_snippet_specs = {
   { { trig = "warn" }, { "WARN", "WARNING" } },
   { { trig = "perf" }, { "PERF", "PERFORMANCE", "OPTIM", "OPTIMIZE" } },
   { { trig = "note" }, { "NOTE", "INFO" } },
-  { { trig = "todob" }, "TODO", { ctype = 2 } },
-  { { trig = "fixb" }, { "FIX", "BUG", "ISSUE", "FIXIT" }, { ctype = 2 } },
-  { { trig = "hackb" }, "HACK", { ctype = 2 } },
-  { { trig = "warnb" }, { "WARN", "WARNING" }, { ctype = 2 } },
-  { { trig = "perfb" }, { "PERF", "PERFORMANCE", "OPTIM", "OPTIMIZE" }, { ctype = 2 } },
-  { { trig = "noteb" }, { "NOTE", "INFO" }, { ctype = 2 } },
 }
 
 for _, v in ipairs(todo_snippet_specs) do

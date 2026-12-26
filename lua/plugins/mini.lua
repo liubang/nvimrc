@@ -37,8 +37,15 @@ return {
       require("mini.cursorword").setup({
         delay = 100,
       })
-      vim.api.nvim_set_hl(0, "MiniCursorword", { fg = nil, bg = "#3b3b3b" })
-      vim.api.nvim_set_hl(0, "MiniCursorwordCurrent", { fg = nil, bg = nil })
+      local function set_cursorword_highlights()
+        vim.api.nvim_set_hl(0, "MiniCursorword", { fg = nil, bg = "#3b3b3b" })
+        vim.api.nvim_set_hl(0, "MiniCursorwordCurrent", { fg = nil, bg = nil })
+      end
+      set_cursorword_highlights()
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        group = vim.api.nvim_create_augroup("VenuxMiniCursorwordHighlights", { clear = true }),
+        callback = set_cursorword_highlights,
+      })
     end,
   },
   {
@@ -213,8 +220,9 @@ return {
             end
             vim.api.nvim_set_option_value("buftype", "acwrite", { buf = buf })
             vim.api.nvim_buf_set_name(buf, "MiniFiles_" .. buf)
+            vim.api.nvim_clear_autocmds({ group = group, event = "BufWriteCmd", buffer = buf })
             vim.api.nvim_create_autocmd("BufWriteCmd", {
-              group = vim.api.nvim_create_augroup("VenuxMiniFilesWrite" .. buf, { clear = true }),
+              group = group,
               buffer = buf,
               callback = mini_files.synchronize,
             })

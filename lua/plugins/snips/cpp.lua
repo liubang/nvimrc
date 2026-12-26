@@ -31,7 +31,12 @@ local function get_class_name()
   if not expr then
     return ""
   end
-  return vim.treesitter.get_node_text(expr:child(1), bufnr)
+  local name_nodes = expr:field("name")
+  local name_node = name_nodes and name_nodes[1]
+  if not name_node then
+    return ""
+  end
+  return vim.treesitter.get_node_text(name_node, bufnr)
 end
 
 local function copy_move_snippet(trig, action, comment_label)

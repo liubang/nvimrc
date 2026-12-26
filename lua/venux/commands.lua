@@ -23,11 +23,15 @@ vim.api.nvim_create_user_command("Filepath", function() -- {{{
 end, { nargs = 0 }) -- }}}
 
 vim.api.nvim_create_user_command("YankFilename", function() -- {{{
-  vim.fn.setreg('"', vim.fn.expand("%:t"))
+  local name = vim.fn.expand("%:t")
+  vim.fn.setreg('"', name)
+  pcall(vim.fn.setreg, "+", name)
 end, { nargs = 0 }) -- }}}
 
 vim.api.nvim_create_user_command("YankFilepath", function() -- {{{
-  vim.fn.setreg('"', vim.fn.expand("%:p"))
+  local path = vim.fn.expand("%:p")
+  vim.fn.setreg('"', path)
+  pcall(vim.fn.setreg, "+", path)
 end, { nargs = 0 }) -- }}}
 
 vim.api.nvim_create_user_command("CopyRight", function() -- {{{

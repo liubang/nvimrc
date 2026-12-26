@@ -195,32 +195,6 @@ local lsp_names = { --{{{
 }
 --}}}
 
----@param client vim.lsp.Client
----@param action string
----@param only string
----@param wait_ms integer
-function M.codeaction(client, action, only, wait_ms)
-  if not client then
-    return
-  end
-  wait_ms = wait_ms or 1000
-  local params = vim.lsp.util.make_range_params(0, client.offset_encoding)
-  if only then
-    params.context = { only = { only } }
-  end
-
-  local response, err = client:request_sync("textDocument/codeAction", params, wait_ms, 0)
-  if err or not response or not response.result or next(response.result) == nil then
-    return
-  end
-
-  for _, r in pairs(response.result) do
-    if r.edit and not vim.tbl_isempty(r.edit) then
-      vim.lsp.util.apply_workspace_edit(r.edit, client.offset_encoding)
-    end
-  end
-end
-
 function M.lsp_clients_format() -- {{{
   local clients = {}
   for _, client in pairs(vim.lsp.get_clients({ bufnr = 0 })) do

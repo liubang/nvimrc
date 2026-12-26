@@ -14,15 +14,15 @@
 
 -- Authors: liubang (it.liubang@gmail.com)
 
--- NOTE: on_new_config is a legacy nvim-lspconfig callback and is silently
--- ignored by vim.lsp.config (0.11+), so schemas are injected eagerly here.
--- schemastore.nvim is a data-only plugin, loading it is cheap.
-local schemas = require("schemastore").json.schemas()
-
 return {
+  before_init = function(_, config)
+    local settings = vim.deepcopy(config.settings or {})
+    settings.json = settings.json or {}
+    settings.json.schemas = require("schemastore").json.schemas()
+    config.settings = settings
+  end,
   settings = {
     json = {
-      schemas = schemas,
       validate = { enable = true },
       format = { enable = true },
     },

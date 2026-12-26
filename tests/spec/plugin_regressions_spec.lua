@@ -29,7 +29,12 @@ end
 describe("plugin regressions", function()
   it("uses supported lazy-loading triggers and option keys", function()
     local blink = load_spec("lua/plugins/blink.lua")
-    assert.are.same({ "BufReadPre", "InsertEnter", "CmdlineEnter" }, blink.event)
+    assert.are.same({ "BufReadPre", "BufNewFile", "InsertEnter", "CmdlineEnter" }, blink.event)
+
+    local caser = load_spec("lua/plugins/vim-caser.lua")
+    for _, key in ipairs(caser.keys) do
+      assert.are_not.same("gs", key[1])
+    end
 
     local vimtex = load_spec("lua/plugins/vimtex.lua")[1]
     assert.is_false(vimtex.lazy)
@@ -324,6 +329,26 @@ describe("plugin regressions", function()
       assert.are.same(1, #autocmds)
     end)
     vim.ui.select = original_select
+  end)
+
+  it("reapplies mini.cursorword highlights after ColorScheme", function()
+    local cursorword = { setup = function() end }
+    with_modules({ ["mini.cursorword"] = cursorword }, function()
+      local spec = find_plugin(load_spec("lua/plugins/mini.lua"), "nvim-mini/mini.cursorword")
+      spec.config()
+      vim.api.nvim_set_hl(0, "MiniCursorword", {})
+      vim.api.nvim_exec_autocmds("ColorScheme", { pattern = "Regression" })
+
+      local hl = vim.api.nvim_get_hl(0, { name = "MiniCursorword" })
+      assert.are.same(0x3b3b3b, hl.bg)
+
+      spec.config()
+      local autocmds = vim.api.nvim_get_autocmds({
+        group = "VenuxMiniCursorwordHighlights",
+        event = "ColorScheme",
+      })
+      assert.are.same(1, #autocmds)
+    end)
   end)
 
   it("does not accumulate mini.files write handlers", function()

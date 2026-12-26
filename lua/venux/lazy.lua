@@ -46,7 +46,7 @@ require("lazy").setup({
   },
   dev = {
     path = "~/workspace/liubang",
-    patterns = { "liubang" },
+    patterns = vim.env.NVIM_DEV == "1" and { "liubang" } or {},
     fallback = true,
   },
   checker = { enabled = false },
@@ -66,7 +66,6 @@ require("lazy").setup({
         "tohtml",
         "tutor",
         "zipPlugin",
-        "syntax",
         "vimball",
         "vimballPlugin",
       },

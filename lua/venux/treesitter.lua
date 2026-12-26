@@ -34,11 +34,28 @@ local function is_large_file(buf)
   return vim.api.nvim_buf_line_count(buf) > MAX_LINES
 end
 
+local SKIP_FOLD_FILETYPES = {
+  bigfile = true,
+  Outline = true,
+  ["grug-far"] = true,
+  snacks_dashboard = true,
+  snacks_picker_input = true,
+  snacks_picker_list = true,
+  snacks_picker_preview = true,
+}
+
+local SKIP_FOLD_BUFTYPES = {
+  acwrite = true,
+  help = true,
+  prompt = true,
+  quickfix = true,
+  terminal = true,
+}
+
 -- Fold 设置：小文件使用 treesitter foldexpr，大文件用 indent
 ---@param buf integer
 local function set_fold(buf)
-  -- snacks.bigfile 已接管，跳过
-  if vim.bo[buf].filetype == "bigfile" then
+  if SKIP_FOLD_FILETYPES[vim.bo[buf].filetype] or SKIP_FOLD_BUFTYPES[vim.bo[buf].buftype] then
     return
   end
 
@@ -51,8 +68,11 @@ local function set_fold(buf)
   local foldmethod = large_file and "indent" or "expr"
   local foldexpr = large_file and "" or "v:lua.vim.treesitter.foldexpr()"
   for _, win in ipairs(wins) do
-    vim.api.nvim_set_option_value("foldmethod", foldmethod, { win = win })
-    vim.api.nvim_set_option_value("foldexpr", foldexpr, { win = win })
+    local current_method = vim.wo[win].foldmethod
+    if not vim.wo[win].diff and current_method ~= "marker" and current_method ~= "diff" then
+      vim.api.nvim_set_option_value("foldmethod", foldmethod, { win = win })
+      vim.api.nvim_set_option_value("foldexpr", foldexpr, { win = win })
+    end
   end
 end
 

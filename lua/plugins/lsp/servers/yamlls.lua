@@ -15,13 +15,18 @@
 -- Authors: liubang (it.liubang@gmail.com)
 
 return {
+  before_init = function(_, config)
+    local settings = vim.deepcopy(config.settings or {})
+    settings.yaml = settings.yaml or {}
+    settings.yaml.schemas = require("schemastore").yaml.schemas()
+    config.settings = settings
+  end,
   settings = {
     yaml = {
       format = { enable = true, singleQuote = true },
       validate = true,
       hover = true,
       completion = true,
-      schemas = require("schemastore").yaml.schemas(),
     },
   },
 }
