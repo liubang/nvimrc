@@ -120,7 +120,7 @@ M.check = function()
       advice = "Install nginx-language-server in PATH",
       severity = "warn",
     },
-    { bin = "jdtls", name = "jdtls", advice = "Install via nvim-java or mason", severity = "warn" },
+    { bin = "jdtls", name = "jdtls", advice = "Install via mason (:MasonInstall jdtls)", severity = "warn" },
   })
 
   -- ── Formatters (conform.nvim) ─────────────────────────────────────

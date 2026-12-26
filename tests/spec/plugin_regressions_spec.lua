@@ -263,7 +263,7 @@ describe("plugin regressions", function()
     assert.is_nil(checked.lua_ls)
   end)
 
-  it("uses the standard Mason registry and leaves jdtls to nvim-java", function()
+  it("uses the standard Mason registry and installs jdtls for nvim-jdtls", function()
     local lsp = load_spec("lua/plugins/lsp/init.lua")
     local mason = find_plugin(lsp, "mason-org/mason.nvim")
     assert.are.same({ "github:mason-org/mason-registry" }, mason.opts.registries)
@@ -296,6 +296,7 @@ describe("plugin regressions", function()
       "neocmake",
       "protols",
       "docker_language_server",
+      "jdtls",
     }, setup_opts.ensure_installed)
   end)
 

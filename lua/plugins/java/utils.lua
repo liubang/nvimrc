@@ -14,6 +14,8 @@
 
 -- Authors: liubang (it.liubang@gmail.com)
 
+local util = require("venux.utils.util")
+
 local M = {}
 
 local function java_home_valid(home)
@@ -23,9 +25,8 @@ local function java_home_valid(home)
   return vim.uv.fs_stat(home .. "/bin/java") ~= nil
 end
 
---- Resolve the JDK 25 home used to run jdtls / lemminx / java tooling.
---- Prefer JAVA_25_HOME; if it is unset or points to a removed install,
---- fall back to mise's current temurin-25 install (dynamic, no hardcoded path).
+--- Resolve the JDK 25 home used to run jdtls / lemminx / spring-boot-ls.
+--- Prefer JAVA_25_HOME; fall back to PATH java (if JDK 25) or mise temurin-25.
 local function resolve_java_home()
   local env_home = os.getenv("JAVA_25_HOME")
   if java_home_valid(env_home) then
@@ -73,6 +74,189 @@ setmetatable(M, {
     end
   end,
 })
+
+local function first_existing(patterns)
+  for _, pattern in ipairs(patterns) do
+    local matches = vim.fn.glob(pattern, true, true)
+    if #matches > 0 then
+      table.sort(matches)
+      return matches[#matches]
+    end
+  end
+  return nil
+end
+
+--- Locate the jdtls installation directory (prefer Mason, fall back to nvim-java cache).
+---@return string|nil
+M.jdtls_home = function()
+  local data = vim.fn.stdpath("data")
+  local candidates = {
+    vim.env.JDTLS_HOME or "",
+    data .. "/mason/packages/jdtls",
+    data .. "/nvim-java/packages/jdtls/*",
+  }
+  for _, pattern in ipairs(candidates) do
+    if pattern ~= "" then
+      local dir = first_existing({ pattern })
+      if dir and vim.uv.fs_stat(dir .. "/plugins") then
+        return dir
+      end
+    end
+  end
+  return nil
+end
+
+--- Locate the jdtls equinox launcher jar.
+---@param jdtls_dir string
+---@return string|nil
+M.jdtls_launcher = function(jdtls_dir)
+  if not jdtls_dir or jdtls_dir == "" then
+    return nil
+  end
+  return first_existing({ jdtls_dir .. "/plugins/org.eclipse.equinox.launcher_*.jar" })
+end
+
+--- Locate the platform-specific jdtls config directory.
+---@param jdtls_dir string
+---@return string|nil
+M.jdtls_config_dir = function(jdtls_dir)
+  if not jdtls_dir or jdtls_dir == "" then
+    return nil
+  end
+  local suffixes = {}
+  if util.is_mac then
+    suffixes = util.is_arm and { "config_mac_arm", "config_mac" } or { "config_mac" }
+  elseif util.is_linux then
+    suffixes = util.is_arm and { "config_linux_arm", "config_linux" } or { "config_linux" }
+  else
+    suffixes = { "config_win" }
+  end
+  for _, suffix in ipairs(suffixes) do
+    local dir = jdtls_dir .. "/" .. suffix
+    if vim.uv.fs_stat(dir) then
+      return dir
+    end
+  end
+  return nil
+end
+
+--- Locate lombok.jar (prefer LOMBOK_JAR env, then Mason jdtls, then nvim-java cache).
+---@param jdtls_dir? string
+---@return string|nil
+M.lombok_jar = function(jdtls_dir)
+  local data = vim.fn.stdpath("data")
+  local patterns = {}
+  if vim.env.LOMBOK_JAR and vim.env.LOMBOK_JAR ~= "" then
+    patterns[#patterns + 1] = vim.env.LOMBOK_JAR
+  end
+  if jdtls_dir and jdtls_dir ~= "" then
+    patterns[#patterns + 1] = jdtls_dir .. "/lombok.jar"
+  end
+  patterns[#patterns + 1] = data .. "/mason/packages/jdtls/lombok.jar"
+  patterns[#patterns + 1] = data .. "/mason/share/jdtls/lombok.jar"
+  patterns[#patterns + 1] = data .. "/nvim-java/packages/lombok/*/lombok*.jar"
+  return first_existing(patterns)
+end
+
+--- Locate Fernflower / vscode-java-decompiler jars if installed via Mason.
+---@return string[]
+M.decompiler_jars = function()
+  local data = vim.fn.stdpath("data")
+  local jars = vim.fn.glob(data .. "/mason/packages/vscode-java-decompiler/server/*.jar", true, true)
+  table.sort(jars)
+  return jars
+end
+
+--- Locate the Spring Boot language-server directory or jar.
+---@return string|nil
+M.spring_boot_ls_path = function()
+  local data = vim.fn.stdpath("data")
+  local home = vim.uv.os_homedir() or ""
+  local patterns = {}
+  if vim.env.SPRING_BOOT_LS_PATH and vim.env.SPRING_BOOT_LS_PATH ~= "" then
+    patterns[#patterns + 1] = vim.env.SPRING_BOOT_LS_PATH
+  end
+  patterns[#patterns + 1] = data .. "/mason/share/vscode-spring-boot-tools/language-server.jar"
+  patterns[#patterns + 1] = data .. "/mason/packages/vscode-spring-boot-tools/extension/language-server"
+  patterns[#patterns + 1] = data .. "/nvim-java/packages/spring-boot-tools/*/extension/language-server"
+  if home ~= "" then
+    patterns[#patterns + 1] = home .. "/.vscode/extensions/vmware.vscode-spring-boot-*/language-server"
+    patterns[#patterns + 1] = home .. "/.vscode-insiders/extensions/vmware.vscode-spring-boot-*/language-server"
+  end
+  return first_existing(patterns)
+end
+
+--- Locate the directory containing Spring Boot JDTLS extension jars.
+---@param ls_path? string
+---@return string|nil
+M.spring_boot_jars_dir = function(ls_path)
+  local data = vim.fn.stdpath("data")
+  local patterns = {}
+  if ls_path and ls_path ~= "" then
+    local sibling_jars = vim.fs.dirname(ls_path) .. "/jars"
+    if vim.uv.fs_stat(sibling_jars) then
+      return sibling_jars
+    end
+  end
+  patterns[#patterns + 1] = data .. "/mason/share/vscode-spring-boot-tools/jdtls"
+  patterns[#patterns + 1] = data .. "/mason/share/vscode-spring-boot-tools/jars"
+  patterns[#patterns + 1] = data .. "/nvim-java/packages/spring-boot-tools/*/extension/jars"
+  return first_existing(patterns)
+end
+
+local spring_boot_cache = {}
+
+--- Check whether a file or root directory belongs to a Spring Boot project.
+--- Walks upward through all ancestor build files to handle multi-module monorepos.
+---@param start_path string
+---@return boolean
+M.is_spring_boot_project = function(start_path)
+  if not start_path or start_path == "" then
+    return false
+  end
+  local dir = vim.uv.fs_stat(start_path)
+  local search_dir = (dir and dir.type == "directory") and start_path or vim.fs.dirname(start_path)
+  if not search_dir or search_dir == "" then
+    return false
+  end
+  if spring_boot_cache[search_dir] ~= nil then
+    return spring_boot_cache[search_dir]
+  end
+
+  local build_files = { "pom.xml", "build.gradle", "build.gradle.kts" }
+  local found = vim.fs.find(build_files, {
+    path = search_dir,
+    upward = true,
+    stop = vim.uv.os_homedir(),
+    type = "file",
+    limit = math.huge,
+  })
+  local is_spring = false
+  for _, file in ipairs(found) do
+    local f = io.open(file, "r")
+    if f then
+      local content = f:read("*a")
+      f:close()
+      if content ~= nil and content:find("spring%-boot") ~= nil then
+        is_spring = true
+        break
+      end
+    end
+  end
+
+  spring_boot_cache[search_dir] = is_spring
+  return is_spring
+end
+
+--- Compute a stable per-project workspace directory under stdpath("cache")/jdtls.
+---@param root_dir string
+---@return string
+M.workspace_dir = function(root_dir)
+  local normalized = vim.fs.normalize(root_dir or vim.uv.cwd() or "default")
+  local name = vim.fn.fnamemodify(normalized, ":t")
+  local hash = vim.fn.sha256(normalized):sub(1, 8)
+  return vim.fs.joinpath(vim.fn.stdpath("cache"), "jdtls", "workspace", name .. "-" .. hash)
+end
 
 M.maven_settings = function()
   if vim.fn.filereadable(vim.fn.expand("~/.m2/settings.xml")) == 1 then

@@ -330,24 +330,48 @@ describe("jdtls regressions", function()
     assert.are.same({}, jutils.fmt_config(roots.without_formatter))
   end)
 
-  it("does not expose Java debug mappings", function()
-    local config = java_config.jdtls_config()
-    local buf = vim.api.nvim_create_buf(false, true)
-    config.on_attach({ server_capabilities = {} }, buf)
+  it("does not expose Java debug mappings and binds working nvim-jdtls commands", function()
+    local original_jdtls = package.loaded["jdtls"]
+    package.loaded["jdtls"] = {
+      organize_imports = function() end,
+      super_implementation = function() end,
+      extract_variable = function() end,
+      extract_constant = function() end,
+      extract_method = function() end,
+    }
 
-    local debug_method = vim.api.nvim_buf_call(buf, function()
-      return vim.fn.maparg(" jT", "n", false, true)
-    end)
-    local debug_all = vim.api.nvim_buf_call(buf, function()
-      return vim.fn.maparg(" jA", "n", false, true)
-    end)
-    local run_method = vim.api.nvim_buf_call(buf, function()
-      return vim.fn.maparg(" jt", "n", false, true)
+    local ok, err = pcall(function()
+      local config = java_config.jdtls_config()
+      local buf = vim.api.nvim_create_buf(false, true)
+      config.on_attach({ server_capabilities = {} }, buf)
+
+      local debug_method = vim.api.nvim_buf_call(buf, function()
+        return vim.fn.maparg(" jT", "n", false, true)
+      end)
+      local debug_all = vim.api.nvim_buf_call(buf, function()
+        return vim.fn.maparg(" jA", "n", false, true)
+      end)
+      local run_method = vim.api.nvim_buf_call(buf, function()
+        return vim.fn.maparg(" jt", "n", false, true)
+      end)
+      local compile_ws = vim.api.nvim_buf_call(buf, function()
+        return vim.fn.maparg(" jb", "n", false, true)
+      end)
+      local wipe_ws = vim.api.nvim_buf_call(buf, function()
+        return vim.fn.maparg(" jc", "n", false, true)
+      end)
+
+      assert.are.same({}, debug_method)
+      assert.are.same({}, debug_all)
+      assert.are.same("Java test current method", run_method.desc)
+      assert.are.same("<Cmd>JdtCompile<CR>", compile_ws.rhs)
+      assert.are.same("<Cmd>JdtWipeDataAndRestart<CR>", wipe_ws.rhs)
+      vim.api.nvim_buf_delete(buf, { force = true })
     end)
 
-    assert.are.same({}, debug_method)
-    assert.are.same({}, debug_all)
-    assert.are.same("Java test current method", run_method.desc)
-    vim.api.nvim_buf_delete(buf, { force = true })
+    package.loaded["jdtls"] = original_jdtls
+    if not ok then
+      error(err, 0)
+    end
   end)
 end)

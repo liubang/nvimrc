@@ -70,6 +70,7 @@ return {
           "neocmake",
           "protols",
           "docker_language_server",
+          "jdtls",
         },
       })
       -- It's important that you set up the plugins in the following order:

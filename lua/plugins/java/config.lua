@@ -16,41 +16,36 @@
 
 local jutils = require("plugins.java.utils")
 
-local on_attach = function(client, bufnr) --- {{{
+local M = {}
+
+local function on_attach(client, bufnr) --- {{{
+  -- Prefer Treesitter highlighting for lower latency during editing.
   client.server_capabilities.semanticTokensProvider = nil
-  client.server_capabilities.workspaceSymbolProvider = false
 
-  local function run_cmd(cmd)
-    return function()
-      vim.cmd(cmd)
-    end
+  local jdtls = require("jdtls")
+  local runner = require("plugins.java.runner")
+  local opts = { buf = bufnr, silent = true }
+  local function map(mode, lhs, rhs, desc)
+    vim.keymap.set(mode, lhs, rhs, vim.tbl_extend("force", opts, { desc = desc }))
   end
 
-  local function code_action(only)
-    return function()
-      vim.lsp.buf.code_action({
-        context = { only = { only } },
-        apply = true,
-      })
-    end
-  end
-
-  local opts = { buffer = bufnr, silent = true }
   -- stylua: ignore start
-  vim.keymap.set("n", "<leader>jb", run_cmd("JavaBuildBuildWorkspace"), vim.tbl_extend("force", opts, { desc = "Java build workspace" }))
-  vim.keymap.set("n", "<leader>jc", run_cmd("JavaBuildCleanWorkspace"), vim.tbl_extend("force", opts, { desc = "Java clean workspace" }))
-  vim.keymap.set("n", "<leader>jr", run_cmd("JavaRunnerRunMain"), vim.tbl_extend("force", opts, { desc = "Java run main" }))
-  vim.keymap.set("n", "<leader>jR", run_cmd("JavaRunnerStopMain"), vim.tbl_extend("force", opts, { desc = "Java stop main" }))
-  vim.keymap.set("n", "<leader>jl", run_cmd("JavaRunnerToggleLogs"), vim.tbl_extend("force", opts, { desc = "Java toggle logs" }))
-  vim.keymap.set("n", "<leader>jt", run_cmd("JavaTestRunCurrentMethod"), vim.tbl_extend("force", opts, { desc = "Java test current method" }))
-  vim.keymap.set("n", "<leader>jC", run_cmd("JavaTestRunCurrentClass"), vim.tbl_extend("force", opts, { desc = "Java test current class" }))
-  vim.keymap.set("n", "<leader>ja", run_cmd("JavaTestRunAllTests"), vim.tbl_extend("force", opts, { desc = "Java run all tests" }))
-  vim.keymap.set("n", "<leader>jp", run_cmd("JavaProfile"), vim.tbl_extend("force", opts, { desc = "Java profiles" }))
-  vim.keymap.set("n", "<leader>jo", code_action("source.organizeImports"), vim.tbl_extend("force", opts, { desc = "Java organize imports" }))
+  map("n", "<leader>jb", "<Cmd>JdtCompile<CR>", "Java compile workspace")
+  map("n", "<leader>jc", "<Cmd>JdtWipeDataAndRestart<CR>", "Java clean workspace cache and restart")
+  map("n", "<leader>ju", "<Cmd>JdtUpdateConfig<CR>", "Java update build config")
+  map("n", "<leader>jo", jdtls.organize_imports, "Java organize imports")
+  map("n", "<leader>js", jdtls.super_implementation, "Java super implementation")
+  map("n", "<leader>jv", jdtls.extract_variable, "Java extract variable")
+  map("x", "<leader>jv", function() jdtls.extract_variable(true) end, "Java extract variable")
+  map("n", "<leader>jK", jdtls.extract_constant, "Java extract constant")
+  map("x", "<leader>jK", function() jdtls.extract_constant(true) end, "Java extract constant")
+  map("x", "<leader>jm", function() jdtls.extract_method(true) end, "Java extract method")
+  map("n", "<leader>jr", runner.run_main, "Java run main / Spring Boot")
+  map("n", "<leader>jt", function() runner.run_test("method") end, "Java test current method")
+  map("n", "<leader>jC", function() runner.run_test("class") end, "Java test current class")
+  map("n", "<leader>ja", function() runner.run_test("all") end, "Java run all tests")
   -- stylua: ignore end
 end --- }}}
-
-local M = {}
 
 local function before_init(_, config)
   local settings = vim.deepcopy(config.settings or {})
@@ -60,14 +55,97 @@ local function before_init(_, config)
   config.settings = settings
 end
 
-M.jdtls_config = function()
+---@param root_dir? string
+---@return string[]|nil
+local function build_cmd(root_dir)
+  local jdtls_dir = jutils.jdtls_home()
+  if not jdtls_dir then
+    return nil
+  end
+  local launcher = jutils.jdtls_launcher(jdtls_dir)
+  local config_dir = jutils.jdtls_config_dir(jdtls_dir)
+  if not launcher or not config_dir then
+    return nil
+  end
+
+  local cmd = {
+    jutils.java_bin,
+    "-Declipse.application=org.eclipse.jdt.ls.core.id1",
+    "-Dosgi.bundles.defaultStartLevel=4",
+    "-Declipse.product=org.eclipse.jdt.ls.core.product",
+    "-Dlog.level=ERROR",
+    "-Xms1g",
+    "-Xmx4g",
+    "-XX:+UseZGC",
+    "-XX:+UseStringDeduplication",
+    "--add-modules=ALL-SYSTEM",
+    "--add-opens",
+    "java.base/java.util=ALL-UNNAMED",
+    "--add-opens",
+    "java.base/java.lang=ALL-UNNAMED",
+  }
+
+  local lombok = jutils.lombok_jar(jdtls_dir)
+  if lombok then
+    cmd[#cmd + 1] = "-javaagent:" .. lombok
+  end
+
+  vim.list_extend(cmd, {
+    "-jar",
+    launcher,
+    "-configuration",
+    config_dir,
+    "-data",
+    jutils.workspace_dir(root_dir),
+  })
+  return cmd
+end
+
+---@param extra_bundles? string[]
+---@return string[]
+local function collect_bundles(extra_bundles)
+  local bundles = {}
+  vim.list_extend(bundles, jutils.decompiler_jars())
+  if extra_bundles then
+    vim.list_extend(bundles, extra_bundles)
+  end
+  return bundles
+end
+
+local function get_capabilities()
+  local ok, blink = pcall(require, "blink.cmp")
+  if ok and blink.get_lsp_capabilities then
+    return blink.get_lsp_capabilities()
+  end
+  return vim.lsp.protocol.make_client_capabilities()
+end
+
+---@param opts? { root_dir?: string, bundles?: string[], extended_capabilities?: table }
+M.jdtls_config = function(opts)
+  opts = opts or {}
+  local extended = opts.extended_capabilities
+  if not extended then
+    local ok, jdtls = pcall(require, "jdtls")
+    if ok and jdtls.extendedClientCapabilities then
+      extended = vim.deepcopy(jdtls.extendedClientCapabilities)
+      extended.resolveAdditionalTextEditsSupport = true
+    end
+  end
+
   return {
+    cmd = build_cmd(opts.root_dir),
+    root_dir = opts.root_dir,
+    capabilities = get_capabilities(),
     before_init = before_init,
     on_attach = on_attach,
+    init_options = {
+      bundles = collect_bundles(opts.bundles),
+      extendedClientCapabilities = extended,
+    },
     settings = {
       java = {
         format = { enabled = true },
-        autobuild = { enabled = false },
+        autobuild = { enabled = true },
         maxConcurrentBuilds = 4,
         project = { encoding = "UTF-8" },
         foldingRange = { enabled = true },

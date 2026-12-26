@@ -14,109 +14,78 @@
 
 -- Authors: liubang (it.liubang@gmail.com)
 
+local root_markers = {
+  { "mvnw", "gradlew", "settings.gradle", "settings.gradle.kts", ".git" },
+  { "pom.xml", "build.gradle", "build.gradle.kts" },
+}
+
 return {
   {
-    "nvim-java/nvim-java",
-    ft = { "java", "jproperties" },
-    init = function()
-      local java_home = require("plugins.java.utils").java_home
-      if java_home then
-        vim.env.JAVA_HOME = java_home
-        vim.env.PATH = java_home .. "/bin:" .. (vim.env.PATH or "")
-      end
-    end,
+    "JavaHello/spring-boot.nvim",
+    ft = { "java", "yaml", "jproperties" },
     config = function()
+      local jutils = require("plugins.java.utils")
+      local spring_boot = require("spring_boot")
+      local ls_path = spring_boot.get_boot_ls(jutils.spring_boot_ls_path())
+      if not ls_path then
+        return
+      end
+      local jars_dir = jutils.spring_boot_jars_dir(ls_path)
+      local jars = jars_dir and spring_boot.get_jars(jars_dir) or spring_boot.get_jars()
+      spring_boot.setup({
+        ls_path = ls_path,
+        jars = #jars > 0 and jars or nil,
+        java_cmd = jutils.java_bin,
+        project_filter = jutils.is_spring_boot_project,
+      })
+    end,
+  },
+  {
+    "mfussenegger/nvim-jdtls",
+    ft = { "java" },
+    dependencies = {
+      "JavaHello/spring-boot.nvim",
+    },
+    config = function()
+      local jdtls = require("jdtls")
       local cfg = require("plugins.java.config")
       local jutils = require("plugins.java.utils")
 
-      --- Walk up from the current buffer's directory through all ancestor
-      --- build files (pom.xml / build.gradle / build.gradle.kts), checking
-      --- whether any contains a spring-boot dependency declaration.
-      --- Handles multi-module monorepos where spring-boot is in a parent pom.
-      local function is_spring_boot_project()
-        local bufpath = vim.api.nvim_buf_get_name(0)
-        if bufpath == "" then
-          return false
-        end
-        local build_files = { "pom.xml", "build.gradle", "build.gradle.kts" }
-        local found = vim.fs.find(build_files, {
-          path = vim.fs.dirname(bufpath),
-          upward = true,
-          stop = vim.uv.os_homedir(),
-          type = "file",
-          limit = math.huge,
-        })
-        for _, file in ipairs(found) do
-          local f = io.open(file, "r")
-          if f then
-            local content = f:read("*a")
-            f:close()
-            if content ~= nil and content:find("spring%-boot") ~= nil then
-              return true
-            end
+      local function attach_jdtls(bufnr)
+        local bufname = vim.api.nvim_buf_get_name(bufnr)
+        local root_dir = vim.fs.root(bufnr, root_markers) or (bufname ~= "" and vim.fs.dirname(bufname)) or vim.uv.cwd()
+
+        local extra_bundles = {}
+        if jutils.is_spring_boot_project(root_dir) then
+          local ok, spring_boot = pcall(require, "spring_boot")
+          if ok and spring_boot.java_extensions then
+            vim.list_extend(extra_bundles, spring_boot.java_extensions())
           end
         end
-        return false
+
+        local config = cfg.jdtls_config({
+          root_dir = root_dir,
+          bundles = extra_bundles,
+        })
+        if not config.cmd then
+          vim.notify("jdtls not found. Install it via :MasonInstall jdtls or set JDTLS_HOME.", vim.log.levels.WARN)
+          return
+        end
+
+        jdtls.start_or_attach(config)
       end
 
-      require("java").setup({
-        jdk = { auto_install = false, path = jutils.java_home },
-        spring_boot_tools = { enable = is_spring_boot_project() },
-        java_debug_adapter = { enable = false, auto_install = false },
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("VenuxJdtlsAttach", { clear = true }),
+        pattern = "java",
+        callback = function(ev)
+          attach_jdtls(ev.buf)
+        end,
       })
 
-      -- Patch spring-boot.nvim: client.request -> client:request (deprecated in 0.12)
-      -- Fixed upstream in affc5d1, but nvim-java pins an older commit.
-      -- Remove this block once nvim-java updates its spring-boot.nvim dependency.
-      do
-        local spring_plugin = require("lazy.core.config").plugins["spring-boot.nvim"]
-        local spring_dir = spring_plugin and spring_plugin.dir or ""
-        if spring_dir ~= "" then
-          -- `--is-ancestor affc5d1 HEAD` exits 0 if the fix is included, non-zero otherwise
-          local result =
-            vim.system({ "git", "-C", spring_dir, "merge-base", "--is-ancestor", "affc5d1", "HEAD" }):wait()
-          if result.code ~= 0 then
-            local spring_util = require("spring_boot.util")
-            spring_util.execute_command = function(client, command, param, callback)
-              local co
-              if not callback then
-                co = coroutine.running()
-                if co then
-                  callback = function(err, resp)
-                    coroutine.resume(co, err, resp)
-                  end
-                end
-              end
-              client:request("workspace/executeCommand", {
-                command = command,
-                arguments = param,
-              }, callback)
-              if co then
-                return coroutine.yield()
-              end
-            end
-          end
-        end
+      if vim.bo.filetype == "java" then
+        attach_jdtls(vim.api.nvim_get_current_buf())
       end
-
-      -- Override nvim-java's multi_select with custom floating checkbox UI
-      local java_ui = require("java.ui.utils")
-      local async_wait = require("async.waits.wait")
-      local multi_select = require("venux.ui.multi_select")
-
-      java_ui.multi_select = function(prompt, values, format_item)
-        return async_wait(function(callback)
-          vim.schedule(function()
-            local selected = multi_select.open(prompt, values, {
-              format_item = format_item,
-              title = " Select Fields ",
-            })
-            callback(selected)
-          end)
-        end)
-      end
-
-      require("plugins.lsp.servers").enable("jdtls", cfg.jdtls_config())
     end,
   },
 }
