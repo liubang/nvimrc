@@ -1,5 +1,5 @@
 *nvimrc.txt*
-                         For Neovim >= 0.12.0    Last change: 2026 December 19
+                         For Neovim >= 0.12.0    Last change: 2026 December 26
 
 ==============================================================================
 Table of Contents                                   *nvimrc-table-of-contents*
@@ -380,7 +380,6 @@ PLUGINS                                                       *nvimrc-plugins*
 - nvim-lint <https://github.com/mfussenegger/nvim-lint>
 - nvim-lspconfig <https://github.com/neovim/nvim-lspconfig>
 - nvim-navic <https://github.com/SmiteshP/nvim-navic>
-- nvim-nio <https://github.com/nvim-neotest/nvim-nio>
 - outline.nvim <https://github.com/hedyhli/outline.nvim>
 - plenary.nvim <https://github.com/nvim-lua/plenary.nvim>
 - schemastore.nvim <https://github.com/b0o/schemastore.nvim>
