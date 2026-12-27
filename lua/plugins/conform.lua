@@ -15,6 +15,23 @@
 -- Authors: liubang (it.liubang@gmail.com)
 -- Created: 2026/06/14 16:58
 
+local MAX_AUTOFORMAT_BYTES = 256 * 1024
+local MAX_AUTOFORMAT_LINES = 5000
+
+local function is_large_buffer(bufnr)
+  if vim.bo[bufnr].filetype == "bigfile" then
+    return true
+  end
+  local name = vim.api.nvim_buf_get_name(bufnr)
+  if name ~= "" then
+    local stat = vim.uv.fs_stat(name)
+    if stat and stat.size and stat.size > MAX_AUTOFORMAT_BYTES then
+      return true
+    end
+  end
+  return vim.api.nvim_buf_line_count(bufnr) > MAX_AUTOFORMAT_LINES
+end
+
 return {
   "stevearc/conform.nvim",
   event = { "BufWritePre" },
@@ -23,7 +40,8 @@ return {
     {
       "<Leader>fm",
       function()
-        require("conform").format({ async = true, lsp_format = "fallback" })
+        local lsp_format = vim.bo.filetype == "go" and "last" or "fallback"
+        require("conform").format({ async = true, lsp_format = lsp_format })
       end,
       mode = { "n", "v" },
       desc = "Format buffer",
@@ -32,9 +50,12 @@ return {
   opts = {
     default_format_opts = { stop_after_first = true },
     format_on_save = function(bufnr)
+      if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat or is_large_buffer(bufnr) then
+        return
+      end
       local ft = vim.bo[bufnr].filetype
       if ft == "go" then
-        return { timeout_ms = 1000, lsp_format = "fallback" }
+        return { timeout_ms = 1000, lsp_format = "last" }
       end
       if ft == "lua" then
         return { timeout_ms = 500, lsp_format = "fallback" }
@@ -47,8 +68,8 @@ return {
       lua = { "stylua" },
       asm = { "asmfmt" },
       bzl = { "buildifier" },
-      go = { "goimports", "gofumpt", stop_after_first = false },
-      python = { "ruff_format" },
+      go = { "goimports" },
+      python = { "ruff_organize_imports", "ruff_format", stop_after_first = false },
       css = { "prettier" },
       graphql = { "prettier" },
       handlebars = { "prettier" },

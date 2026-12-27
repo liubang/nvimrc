@@ -36,6 +36,7 @@ function M.setup()
     "clangd",
     "gopls",
     "basedpyright",
+    "ruff",
     "jsonls",
     "lua_ls",
     "yamlls",
@@ -63,7 +64,6 @@ function M.setup()
     "intelephense", -- for php
     "nginx_language_server",
     "docker_language_server",
-    "ruff",
   }) do
     M.enable(server)
   end

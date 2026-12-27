@@ -54,12 +54,30 @@ describe("configuration modules", function()
     assert.are.same(500, lua_opts.timeout_ms)
     assert.are.same("fallback", lua_opts.lsp_format)
     assert.are.same(1000, go_opts.timeout_ms)
-    assert.are.same("fallback", go_opts.lsp_format)
-    assert.are.same({ "goimports", "gofumpt", stop_after_first = false }, spec.opts.formatters_by_ft.go)
+    assert.are.same("last", go_opts.lsp_format)
+    assert.are.same({ "goimports" }, spec.opts.formatters_by_ft.go)
     assert.are.same(1000, python_opts.timeout_ms)
     assert.are.same("fallback", python_opts.lsp_format)
-    assert.are.same({ "ruff_format" }, spec.opts.formatters_by_ft.python)
+    assert.are.same(
+      { "ruff_organize_imports", "ruff_format", stop_after_first = false },
+      spec.opts.formatters_by_ft.python
+    )
     assert.is_nil(spec.opts.format_on_save(javascript_buf))
+
+    vim.b[lua_buf].disable_autoformat = true
+    assert.is_nil(spec.opts.format_on_save(lua_buf))
+    vim.b[lua_buf].disable_autoformat = nil
+
+    local large_go_buf = vim.api.nvim_create_buf(false, true)
+    vim.bo[large_go_buf].filetype = "go"
+    local many_lines = {}
+    for i = 1, 5005 do
+      many_lines[i] = "// line"
+    end
+    vim.api.nvim_buf_set_lines(large_go_buf, 0, -1, false, many_lines)
+    assert.is_nil(spec.opts.format_on_save(large_go_buf))
+    vim.api.nvim_buf_delete(large_go_buf, { force = true })
+
     vim.api.nvim_buf_delete(lua_buf, { force = true })
     vim.api.nvim_buf_delete(go_buf, { force = true })
     vim.api.nvim_buf_delete(python_buf, { force = true })

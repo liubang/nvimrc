@@ -68,6 +68,15 @@ return {
       linksInHover = true,
       vulncheck = "Imports",
       buildFlags = { "-tags", "integration" },
+      directoryFilters = {
+        "-.git",
+        "-.vscode",
+        "-.idea",
+        "-node_modules",
+        "-bazel-bin",
+        "-bazel-out",
+        "-bazel-testlogs",
+      },
     },
   },
 }

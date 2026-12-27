@@ -67,7 +67,7 @@ local function get_clangd_cmd()
     "--enable-config",
     "--fallback-style=google",
     "--limit-references=1000",
-    "--limit-results=300",
+    "--limit-results=100",
     "--log=error",
   }
   if not require("venux.utils.util").is_mac then
@@ -76,6 +76,8 @@ local function get_clangd_cmd()
     if drivers ~= "" then
       table.insert(cmd, "--query-driver=" .. drivers)
     end
+  elseif vim.env["CLANGD_DRIVERS"] and vim.env["CLANGD_DRIVERS"] ~= "" then
+    table.insert(cmd, "--query-driver=" .. vim.env["CLANGD_DRIVERS"])
   end
   return cmd
 end
@@ -104,9 +106,6 @@ return {
     clangdFileStatus = true,
     usePlaceholders = true,
     completeUnimported = true,
-  },
-  capabilities = {
-    offsetEncoding = { "utf-8", "utf-16" },
   },
   on_attach = function(client, buf)
     if is_large_cpp_buffer(buf) then

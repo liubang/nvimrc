@@ -18,8 +18,14 @@ return {
   settings = {
     ["rust-analyzer"] = {
       -- 用 clippy 替代 check，诊断质量更高（保存时触发）
-      check = { command = "clippy" },
+      check = {
+        command = "clippy",
+        extraArgs = { "--no-deps" },
+      },
       cargo = { features = "all" },
+      files = {
+        excludeDirs = { ".direnv", ".git", "target", "node_modules" },
+      },
     },
   },
   -- Ensure :LspCargoReload is available regardless of upstream nvim-lspconfig version.

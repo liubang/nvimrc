@@ -156,6 +156,8 @@ describe("LSP server settings regressions", function()
     assert.is_nil(gopls.codelenses.run_vulncheck_exp)
     assert.is_nil(gopls.completeUnimported)
     assert.is_nil(gopls.completionDocumentation)
+    assert.is_true(vim.tbl_contains(gopls.directoryFilters, "-bazel-bin"))
+    assert.is_true(vim.tbl_contains(gopls.directoryFilters, "-node_modules"))
   end)
 
   it("resolves gopls local module per root without mutating shared settings", function()
@@ -215,6 +217,7 @@ describe("LSP server settings regressions", function()
       assert.are.same(1, yaml_calls)
       assert.are.same({ { name = "json-schema" } }, json_client_cfg.settings.json.schemas)
       assert.are.same({ ["https://example.test/schema.json"] = "*.yaml" }, yaml_client_cfg.settings.yaml.schemas)
+      assert.are.same({ enable = false, url = "" }, yamlls.settings.yaml.schemaStore)
       assert.is_nil(jsonls.settings.json.schemas)
       assert.is_nil(yamlls.settings.yaml.schemas)
     end)
@@ -225,10 +228,28 @@ describe("LSP server settings regressions", function()
     end
   end)
 
-  it("enables clangd for doxygen C and C++ buffers", function()
+  it("enables clangd for doxygen C and C++ buffers and tunes completion limits", function()
+    local prev_drivers = vim.env.CLANGD_DRIVERS
+    vim.env.CLANGD_DRIVERS = "/opt/custom/clang++"
     local config = load_server("clangd")
+    vim.env.CLANGD_DRIVERS = prev_drivers
 
     assert.are.same({ "c", "c.doxygen", "cpp", "cpp.doxygen", "objc", "objcpp", "cuda" }, config.filetypes)
+    assert.is_true(vim.tbl_contains(config.cmd, "--limit-results=100"))
+    assert.is_true(vim.tbl_contains(config.cmd, "--query-driver=/opt/custom/clang++"))
+    assert.is_nil(config.capabilities)
+  end)
+
+  it("configures ruff to defer hover and rust_analyzer for large workspaces", function()
+    local ruff = load_server("ruff")
+    local client = { server_capabilities = { hoverProvider = true } }
+    ruff.on_attach(client)
+    assert.is_false(client.server_capabilities.hoverProvider)
+
+    local rust = load_server("rust_analyzer").settings["rust-analyzer"]
+    assert.are.same({ command = "clippy", extraArgs = { "--no-deps" } }, rust.check)
+    assert.is_true(vim.tbl_contains(rust.files.excludeDirs, "target"))
+    assert.is_true(vim.tbl_contains(rust.files.excludeDirs, "node_modules"))
   end)
 end)
 

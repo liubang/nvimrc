@@ -23,6 +23,10 @@ return {
   end,
   settings = {
     yaml = {
+      schemaStore = {
+        enable = false,
+        url = "",
+      },
       format = { enable = true, singleQuote = true },
       validate = true,
       hover = true,

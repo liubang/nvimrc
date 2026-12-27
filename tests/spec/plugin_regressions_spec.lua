@@ -178,6 +178,7 @@ describe("plugin regressions", function()
       "clangd",
       "gopls",
       "basedpyright",
+      "ruff",
       "jsonls",
       "lua_ls",
       "yamlls",
