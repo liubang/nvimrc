@@ -341,6 +341,18 @@ Buffer-local LSP mappings are installed after a language server attaches:
   <C-t>                   toggleterm.nvim Toggle        n
                           terminal                      
 
+  <Leader>tc              toggleterm.nvim New terminal  n
+                          tab                           
+
+  <Leader>tn              toggleterm.nvim Next terminal n
+                          tab                           
+
+  <Leader>tp              toggleterm.nvim Previous      n
+                          terminal tab                  
+
+  <Leader>tR              toggleterm.nvim Rename        n
+                          current terminal              
+
   <leader>vv              venn.nvim Toggle draw box     n
   -----------------------------------------------------------------------------
 
