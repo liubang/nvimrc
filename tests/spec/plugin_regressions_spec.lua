@@ -62,13 +62,19 @@ describe("plugin regressions", function()
     assert.is_true(vim.tbl_contains(highlight_colors.ft, "css"))
     assert.is_false(vim.tbl_contains(highlight_colors.ft, "python"))
 
-    local mini_tabline = find_plugin(load_spec("lua/plugins/mini.lua"), "nvim-mini/mini.tabline")
+    local mini_specs = load_spec("lua/plugins/mini.lua")
+    local mini_tabline = find_plugin(mini_specs, "nvim-mini/mini.tabline")
     assert.are.same({ "BufReadPost", "BufAdd", "BufNewFile" }, mini_tabline.event)
 
+    local mini_pairs = find_plugin(mini_specs, "nvim-mini/mini.pairs")
+    assert.are.same({ "BufReadPost", "BufNewFile", "InsertEnter" }, mini_pairs.event)
+
     local lualine = load_spec("lua/plugins/lualine-nvim.lua")
+    assert.is_true(vim.tbl_contains(lualine.event, "TermOpen"))
     local lualine_opts = lualine.opts()
     assert.are.same("b:gitsigns_head", lualine_opts.sections.lualine_b[1][1])
     assert.is_function(lualine_opts.sections.lualine_b[2].source)
+    assert.are.same({ "toggleterm" }, lualine_opts.extensions[1].filetypes)
     vim.b.gitsigns_status_dict = { added = 3, changed = 2, removed = 1 }
     local diff_stats = lualine_opts.sections.lualine_b[2].source()
     vim.b.gitsigns_status_dict = nil

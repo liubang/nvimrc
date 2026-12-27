@@ -222,6 +222,10 @@ Buffer-local LSP mappings are installed after a language server attaches:
 | ``<Leader>gb`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git blame (current line) | **n** |
 | ``<Leader>gB`` | [snacks.nvim](https://github.com/folke/snacks.nvim.git) Git branches | **n** |
 | ``<C-t>`` | [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim.git) Toggle terminal | **n** |
+| ``<Leader>tc`` | [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim.git) New terminal tab | **n** |
+| ``<Leader>tn`` | [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim.git) Next terminal tab | **n** |
+| ``<Leader>tp`` | [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim.git) Previous terminal tab | **n** |
+| ``<Leader>tR`` | [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim.git) Rename current terminal | **n** |
 | ``<leader>vv`` | [venn.nvim](https://github.com/jbyuki/venn.nvim.git) Toggle draw box | **n** |
 
 <!-- keymaps:end -->

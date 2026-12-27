@@ -16,7 +16,7 @@
 
 return {
   "nvim-lualine/lualine.nvim", -- {{{
-  event = { "BufReadPost", "BufAdd", "BufNewFile" },
+  event = { "BufReadPost", "BufAdd", "BufNewFile", "TermOpen" },
   opts = function()
     local function diff_source()
       local gitsigns = vim.b.gitsigns_status_dict
@@ -28,6 +28,34 @@ return {
         }
       end
     end
+
+    local function toggleterm_title()
+      local id = vim.b.toggle_number
+      local ok, terms = pcall(require, "toggleterm.terminal")
+      if ok and id then
+        local term = terms.get(id)
+        if term then
+          local name = term.display_name
+          if not name or name == "" then
+            local cmd = type(term.cmd) == "string" and term.cmd or vim.o.shell
+            local bin = vim.split(vim.trim(cmd), "%s+")[1] or "shell"
+            name = vim.fn.fnamemodify(bin, ":t")
+          end
+          return string.format("#%d %s", id, name)
+        end
+      end
+      return id and ("#" .. tostring(id)) or "Terminal"
+    end
+
+    local fileformat = {
+      "fileformat",
+      icons_enabled = true,
+      symbols = {
+        unix = " UNIX",
+        dos = " WIN",
+        mac = " OSX",
+      },
+    }
 
     return {
       options = {
@@ -90,15 +118,7 @@ return {
           { "encoding" },
         },
         lualine_z = {
-          {
-            "fileformat",
-            icons_enabled = true,
-            symbols = {
-              unix = " UNIX",
-              dos = " WIN",
-              mac = " OSX",
-            },
-          },
+          fileformat,
         },
       },
       inactive_sections = {
@@ -108,6 +128,17 @@ return {
         lualine_x = { "location" },
         lualine_y = {},
         lualine_z = {},
+      },
+      extensions = {
+        {
+          filetypes = { "toggleterm" },
+          sections = {
+            lualine_a = { require("venux.utils.util").mode_format },
+            lualine_b = { toggleterm_title },
+            lualine_y = { { "encoding" } },
+            lualine_z = { fileformat },
+          },
+        },
       },
     }
   end,

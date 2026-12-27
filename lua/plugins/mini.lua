@@ -234,7 +234,9 @@ return {
 
   {
     "nvim-mini/mini.pairs",
-    event = "InsertEnter",
+    -- Load before Insert mode so MiniPairs.cr() is registered globally before
+    -- blink.cmp snapshots fallback keymaps on ModeChanged (n:i).
+    event = { "BufReadPost", "BufNewFile", "InsertEnter" },
     opts = {
       modes = { insert = true, command = false, terminal = false },
       mappings = {
@@ -243,6 +245,20 @@ return {
     },
     config = function(_, opts)
       require("mini.pairs").setup(opts)
+      local has_global_cr = false
+      for _, map in ipairs(vim.api.nvim_get_keymap("i")) do
+        if map.lhs == "<CR>" then
+          has_global_cr = true
+          break
+        end
+      end
+      if not has_global_cr then
+        vim.keymap.set("i", "<CR>", "v:lua.MiniPairs.cr()", {
+          expr = true,
+          replace_keycodes = false,
+          desc = "MiniPairs <CR>",
+        })
+      end
       vim.api.nvim_create_autocmd("FileType", {
         group = vim.api.nvim_create_augroup("VenuxMiniPairsDisable", { clear = true }),
         pattern = { "text", "markdown" },
