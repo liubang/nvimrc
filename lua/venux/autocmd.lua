@@ -78,6 +78,14 @@ vim.api.nvim_create_autocmd("BufReadPost", {
   end,
 }) -- }}}
 
+-- invalidate cached statusline file size when buffer content or path changes
+vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "BufFilePost" }, {
+  group = special_settings_group,
+  callback = function(event)
+    vim.b[event.buf].venux_file_size = nil
+  end,
+})
+
 -- yank highlight (replaces smartyank.nvim)
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = special_settings_group,

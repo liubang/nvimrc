@@ -82,6 +82,7 @@ describe("core compatibility regressions", function()
     assert.is_true(actual:find("!,'77,<88", 1, true) == 1)
     assert.is_not_nil(actual:find("r/tmp/", 1, true))
     assert.is_not_nil(actual:find("r/private/", 1, true))
+    assert.is_false(vim.o.showmatch)
   end)
 
   it("uses buf-local autocmd/keymap options and vim.hl for yank highlights", function()
@@ -267,6 +268,43 @@ describe("utility regressions", function()
 
     assert.are.same({ "sh", "-c", "printf ok" }, commands[1])
     assert.are.same({ [[C:\Windows\System32\cmd.exe]], "/c", "echo ok" }, commands[2])
+  end)
+
+  it("caches formatted file size per buffer until invalidated", function()
+    local tmp = vim.fn.tempname()
+    vim.fn.writefile({ "hello" }, tmp)
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_buf_set_name(buf, tmp)
+
+    local stat_calls = 0
+    local original_fs_stat = vim.uv.fs_stat
+    vim.uv.fs_stat = function(path)
+      stat_calls = stat_calls + 1
+      return original_fs_stat(path)
+    end
+
+    local ok, err = pcall(function()
+      dofile(ROOT .. "/lua/venux/autocmd.lua")
+      vim.api.nvim_set_current_buf(buf)
+      local first = util.file_size_format(buf)
+      local second = util.file_size_format({ lualine_component = true })
+      assert.are.same("[6B]", first)
+      assert.are.same("[6B]", second)
+      assert.are.same(1, stat_calls)
+
+      vim.fn.writefile({ string.rep("x", 2048) }, tmp)
+      vim.api.nvim_exec_autocmds("BufWritePost", { buffer = buf })
+      local updated = util.file_size_format(buf)
+      assert.are.same("[2.0KB]", updated)
+      assert.are.same(2, stat_calls)
+    end)
+
+    vim.uv.fs_stat = original_fs_stat
+    wipe_buffer(buf)
+    vim.fn.delete(tmp)
+    if not ok then
+      error(err, 0)
+    end
   end)
 end)
 

@@ -132,27 +132,46 @@ M.trim = function(s) -- {{{
   return (s:gsub("^%s*(.-)%s*$", "%1"))
 end -- }}}
 
--- @Ref https://github.com/neovim/nvim-lspconfig/blob/master/lua/lspconfig/util.lua
-function M.file_size_format() -- {{{
-  local file = vim.fn.expand("%:p")
-  if file == nil or #file == 0 then
-    return ""
-  end
-  local size = vim.fn.getfsize(file)
-  if size <= 0 then
+local file_size_suffixes = { "B", "KB", "MB", "GB" }
+
+local function resolve_buf(buf)
+  return type(buf) == "number" and buf or 0
+end
+
+function M.update_file_size(buf) -- {{{
+  buf = resolve_buf(buf)
+  local file = vim.api.nvim_buf_get_name(buf)
+  if file == "" then
+    vim.b[buf].venux_file_size = ""
     return ""
   end
 
-  local suffixes = { "B", "KB", "MB", "GB" }
+  local stat = vim.uv.fs_stat(file)
+  local size = stat and stat.size or 0
+  if size <= 0 then
+    vim.b[buf].venux_file_size = ""
+    return ""
+  end
 
   local i = 1
-  while size > 1024 and i < #suffixes do
+  while size > 1024 and i < #file_size_suffixes do
     size = size / 1024
     i = i + 1
   end
 
   local format = i == 1 and "[%d%s]" or "[%.1f%s]"
-  return string.format(format, size, suffixes[i])
+  local formatted = string.format(format, size, file_size_suffixes[i])
+  vim.b[buf].venux_file_size = formatted
+  return formatted
+end -- }}}
+
+function M.file_size_format(buf) -- {{{
+  buf = resolve_buf(buf)
+  local cached = vim.b[buf].venux_file_size
+  if cached ~= nil then
+    return cached
+  end
+  return M.update_file_size(buf)
 end -- }}}
 
 function M.lineinfo() -- {{{

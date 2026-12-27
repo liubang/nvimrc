@@ -255,7 +255,7 @@ return {
 
   {
     "nvim-mini/mini.tabline",
-    event = { "BufReadPre", "BufAdd", "BufNewFile" },
+    event = { "BufReadPost", "BufAdd", "BufNewFile" },
     opts = {},
   },
 }

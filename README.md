@@ -117,25 +117,25 @@ The `Keymaps` and `Plugins` sections below are generated from the actual configu
 
 Buffer-local LSP mappings are installed after a language server attaches:
 
-| Key | Action |
-| --- | --- |
-| `<Leader>gd` | Definitions |
-| `<Leader>gD` | Declarations |
-| `<Leader>gi` | Implementations |
-| `<Leader>gr` | References |
-| `<Leader>gy` | Type definitions |
-| `<Leader>gw` | Workspace symbols |
-| `<Leader>go` | Document symbols |
-| `<Leader>gc` | Incoming calls |
-| `<Leader>gC` | Outgoing calls |
-| `<Leader>rn` | Rename symbol |
-| `<Leader>ca` | Code actions |
-| `<Leader>ee` | Line diagnostics |
-| `<Leader>es` | Buffer diagnostics |
+| Key          | Action                |
+| ------------ | --------------------- |
+| `<Leader>gd` | Definitions           |
+| `<Leader>gD` | Declarations          |
+| `<Leader>gi` | Implementations       |
+| `<Leader>gr` | References            |
+| `<Leader>gy` | Type definitions      |
+| `<Leader>gw` | Workspace symbols     |
+| `<Leader>go` | Document symbols      |
+| `<Leader>gc` | Incoming calls        |
+| `<Leader>gC` | Outgoing calls        |
+| `<Leader>rn` | Rename symbol         |
+| `<Leader>ca` | Code actions          |
+| `<Leader>ee` | Line diagnostics      |
+| `<Leader>es` | Buffer diagnostics    |
 | `<Leader>eS` | Workspace diagnostics |
-| `<C-k>` | Hover documentation |
-| `<C-h>` | Signature help |
-| `<Leader>uh` | Toggle inlay hints |
+| `<C-k>`      | Hover documentation   |
+| `<C-h>`      | Signature help        |
+| `<Leader>uh` | Toggle inlay hints    |
 
 <!-- keymaps:start -->
 

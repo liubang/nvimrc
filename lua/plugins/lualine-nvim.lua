@@ -18,6 +18,17 @@ return {
   "nvim-lualine/lualine.nvim", -- {{{
   event = { "BufReadPost", "BufAdd", "BufNewFile" },
   opts = function()
+    local function diff_source()
+      local gitsigns = vim.b.gitsigns_status_dict
+      if gitsigns then
+        return {
+          added = gitsigns.added,
+          modified = gitsigns.changed,
+          removed = gitsigns.removed,
+        }
+      end
+    end
+
     return {
       options = {
         theme = "auto",
@@ -30,8 +41,8 @@ return {
       sections = {
         lualine_a = { require("venux.utils.util").mode_format },
         lualine_b = {
-          { "branch", icon = "\u{e725}" },
-          { "diff" },
+          { "b:gitsigns_head", icon = "\u{e725}" },
+          { "diff", source = diff_source },
           { "diagnostics", colored = true },
         },
         lualine_c = {
@@ -46,14 +57,14 @@ return {
               unnamed = "[No Name]",
             },
             cond = function()
-              local f = vim.fn.expand("%:p")
-              return f:len() <= 6 or f:sub(1, 6) ~= "jdt://"
+              local f = vim.api.nvim_buf_get_name(0)
+              return f:sub(1, 6) ~= "jdt://"
             end,
           },
           {
             require("venux.utils.util").file_size_format,
             cond = function()
-              return vim.api.nvim_get_option_value("filetype", { scope = "local" }) ~= "Outline"
+              return vim.bo.filetype ~= "Outline"
             end,
           },
           {
@@ -99,6 +110,20 @@ return {
         lualine_z = {},
       },
     }
+  end,
+  config = function(_, opts)
+    local lualine = require("lualine")
+    lualine.setup(opts)
+    vim.api.nvim_create_autocmd("User", {
+      group = vim.api.nvim_create_augroup("VenuxLualineGitSigns", { clear = true }),
+      pattern = "GitSignsUpdate",
+      callback = function(ev)
+        if ev.data and ev.data.buffer and ev.data.buffer ~= vim.api.nvim_get_current_buf() then
+          return
+        end
+        lualine.refresh({ place = { "statusline" }, force = true })
+      end,
+    })
   end,
   -- }}}
 }

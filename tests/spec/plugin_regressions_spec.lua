@@ -56,6 +56,24 @@ describe("plugin regressions", function()
     local gitsigns = load_spec("lua/plugins/gitsigns-nvim.lua")
     assert.are.same({ "BufReadPost", "BufNewFile" }, gitsigns.event)
 
+    local highlight_colors = load_spec("lua/plugins/nvim-highlight-colors.lua")
+    assert.is_nil(highlight_colors.event)
+    assert.are.same("HighlightColors", highlight_colors.cmd)
+    assert.is_true(vim.tbl_contains(highlight_colors.ft, "css"))
+    assert.is_false(vim.tbl_contains(highlight_colors.ft, "python"))
+
+    local mini_tabline = find_plugin(load_spec("lua/plugins/mini.lua"), "nvim-mini/mini.tabline")
+    assert.are.same({ "BufReadPost", "BufAdd", "BufNewFile" }, mini_tabline.event)
+
+    local lualine = load_spec("lua/plugins/lualine-nvim.lua")
+    local lualine_opts = lualine.opts()
+    assert.are.same("b:gitsigns_head", lualine_opts.sections.lualine_b[1][1])
+    assert.is_function(lualine_opts.sections.lualine_b[2].source)
+    vim.b.gitsigns_status_dict = { added = 3, changed = 2, removed = 1 }
+    local diff_stats = lualine_opts.sections.lualine_b[2].source()
+    vim.b.gitsigns_status_dict = nil
+    assert.are.same({ added = 3, modified = 2, removed = 1 }, diff_stats)
+
     local matchup = load_spec("lua/plugins/vim-matchup.lua")
     assert.is_function(matchup.init)
     assert.is_nil(matchup.config)
