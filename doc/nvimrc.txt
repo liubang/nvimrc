@@ -1,5 +1,5 @@
 *nvimrc.txt*
-                         For Neovim >= 0.12.0    Last change: 2026 December 27
+                         For Neovim >= 0.13.0    Last change: 2026 December 27
 
 ==============================================================================
 Table of Contents                                   *nvimrc-table-of-contents*
@@ -50,7 +50,7 @@ REQUIREMENTS                                             *nvimrc-requirements*
 
 Required:
 
-- Neovim >= **0.12.0** with **LuaJIT**
+- Neovim >= **0.13.0** with **LuaJIT**
 - Git >= **2.19.0** for partial clone support
 - A Nerd Font <https://www.nerdfonts.com/>
 
@@ -352,7 +352,6 @@ PLUGINS                                                       *nvimrc-plugins*
 - blink.lib <https://github.com/saghen/blink.lib>
 - coerce.nvim <https://github.com/gregorias/coerce.nvim>
 - conform.nvim <https://github.com/stevearc/conform.nvim>
-- coop.nvim <https://github.com/gregorias/coop.nvim>
 - everforest <https://github.com/sainnhe/everforest>
 - fidget.nvim <https://github.com/j-hui/fidget.nvim>
 - flash.nvim <https://github.com/folke/flash.nvim>
