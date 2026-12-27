@@ -36,7 +36,14 @@ return {
         ls_path = ls_path,
         jars = #jars > 0 and jars or nil,
         java_cmd = jutils.java_bin,
+        log_level = "error",
+        jvm_args = { "-Dsun.zip.disableMemoryMapping=true" },
         project_filter = jutils.is_spring_boot_project,
+        server = {
+          flags = {
+            debounce_text_changes = 150,
+          },
+        },
       })
     end,
   },
@@ -75,11 +82,27 @@ return {
         jdtls.start_or_attach(config)
       end
 
+      local group = vim.api.nvim_create_augroup("VenuxJdtlsAttach", { clear = true })
       vim.api.nvim_create_autocmd("FileType", {
-        group = vim.api.nvim_create_augroup("VenuxJdtlsAttach", { clear = true }),
+        group = group,
         pattern = "java",
         callback = function(ev)
           attach_jdtls(ev.buf)
+        end,
+      })
+
+      -- Allow refreshing Maven/Gradle project config directly from build files.
+      vim.api.nvim_create_autocmd("BufReadPost", {
+        group = group,
+        pattern = { "pom.xml", "build.gradle", "build.gradle.kts" },
+        callback = function(ev)
+          vim.keymap.set("n", "<leader>ju", function()
+            if #vim.lsp.get_clients({ name = "jdtls" }) == 0 then
+              vim.notify("No active jdtls client to update", vim.log.levels.WARN)
+              return
+            end
+            jdtls.update_project_config()
+          end, { buf = ev.buf, silent = true, desc = "Java update build config" })
         end,
       })
 

@@ -258,6 +258,30 @@ M.workspace_dir = function(root_dir)
   return vim.fs.joinpath(vim.fn.stdpath("cache"), "jdtls", "workspace", name .. "-" .. hash)
 end
 
+--- Writable per-user OSGi config directory paired with read-only sharedConfiguration.area.
+---@return string
+M.jdtls_cache_config_dir = function()
+  return vim.fs.joinpath(vim.fn.stdpath("cache"), "jdtls", "config")
+end
+
+--- Choose jdtls max heap size based on JDTLS_XMX env or host memory.
+---@return string
+M.jdtls_xmx = function()
+  local override = vim.env.JDTLS_XMX
+  if override and override ~= "" then
+    return override
+  end
+  local total = vim.uv.get_total_memory and vim.uv.get_total_memory() or 0
+  local gib = total / (1024 * 1024 * 1024)
+  if gib >= 30 then
+    return "6g"
+  end
+  if gib >= 14 then
+    return "4g"
+  end
+  return "2g"
+end
+
 M.maven_settings = function()
   if vim.fn.filereadable(vim.fn.expand("~/.m2/settings.xml")) == 1 then
     return vim.fn.expand("~/.m2/settings.xml")

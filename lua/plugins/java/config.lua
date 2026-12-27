@@ -73,11 +73,16 @@ local function build_cmd(root_dir)
     "-Declipse.application=org.eclipse.jdt.ls.core.id1",
     "-Dosgi.bundles.defaultStartLevel=4",
     "-Declipse.product=org.eclipse.jdt.ls.core.product",
+    "-Dosgi.checkConfiguration=true",
+    "-Dosgi.sharedConfiguration.area=" .. config_dir,
+    "-Dosgi.sharedConfiguration.area.readOnly=true",
+    "-Dosgi.configuration.cascaded=true",
     "-Dlog.level=ERROR",
     "-Xms1g",
-    "-Xmx4g",
+    "-Xmx" .. jutils.jdtls_xmx(),
     "-XX:+UseZGC",
     "-XX:+UseStringDeduplication",
+    "-Dsun.zip.disableMemoryMapping=true",
     "--add-modules=ALL-SYSTEM",
     "--add-opens",
     "java.base/java.util=ALL-UNNAMED",
@@ -94,7 +99,7 @@ local function build_cmd(root_dir)
     "-jar",
     launcher,
     "-configuration",
-    config_dir,
+    jutils.jdtls_cache_config_dir(),
     "-data",
     jutils.workspace_dir(root_dir),
   })
@@ -114,10 +119,14 @@ end
 
 local function get_capabilities()
   local ok, blink = pcall(require, "blink.cmp")
-  if ok and blink.get_lsp_capabilities then
-    return blink.get_lsp_capabilities()
-  end
-  return vim.lsp.protocol.make_client_capabilities()
+  local caps = (ok and blink.get_lsp_capabilities) and blink.get_lsp_capabilities()
+    or vim.lsp.protocol.make_client_capabilities()
+  caps = vim.deepcopy(caps)
+  -- Disable Neovim's recursive libuv file watcher for jdtls to avoid watcher
+  -- storms during git branch switches and Maven/Gradle builds on large repos.
+  caps.workspace = caps.workspace or {}
+  caps.workspace.didChangeWatchedFiles = { dynamicRegistration = false }
+  return caps
 end
 
 --- Handle `workspace/executeClientCommand` on the jdtls client.
@@ -125,26 +134,30 @@ end
 --- spring-boot.nvim's `vscode-spring-boot.ls.start`, which Neovim rejects because
 --- a server request must receive either a result (`vim.NIL` for null) or an error.
 ---@param _ any
----@param params { command: string, arguments?: any[] }
+---@param params? { command?: string, arguments?: any[] }
 ---@param ctx { client_id: integer }
 ---@return any? result
 ---@return lsp.ResponseError? err
 local function execute_client_command(_, params, ctx)
+  local command = params and params.command or nil
   local client = vim.lsp.get_client_by_id(ctx.client_id) or {}
   local client_commands = client.commands or {}
   local global_commands = vim.lsp.commands or {}
-  local fn = client_commands[params.command] or global_commands[params.command]
+  local fn = command and (client_commands[command] or global_commands[command]) or nil
   if not fn then
     return nil,
       vim.lsp.rpc_response_error(
         vim.lsp.protocol.ErrorCodes.MethodNotFound,
-        "Command " .. params.command .. " not supported on client"
+        "Command " .. tostring(command) .. " not supported on client"
       )
   end
 
-  local ok, result = pcall(fn, params.arguments, ctx)
+  local ok, result, cmd_err = pcall(fn, params.arguments, ctx)
   if not ok then
     return nil, vim.lsp.rpc_response_error(vim.lsp.protocol.ErrorCodes.InternalError, tostring(result))
+  end
+  if cmd_err ~= nil then
+    return nil, cmd_err
   end
   return result == nil and vim.NIL or result
 end
@@ -165,6 +178,10 @@ M.jdtls_config = function(opts)
     cmd = build_cmd(opts.root_dir),
     root_dir = opts.root_dir,
     capabilities = get_capabilities(),
+    flags = {
+      debounce_text_changes = 150,
+      allow_incremental_sync = true,
+    },
     before_init = before_init,
     on_attach = on_attach,
     handlers = {
@@ -180,9 +197,9 @@ M.jdtls_config = function(opts)
         autobuild = { enabled = true },
         maxConcurrentBuilds = 4,
         project = { encoding = "UTF-8" },
-        foldingRange = { enabled = true },
-        selectionRange = { enabled = true },
-        inlayHints = { parameterNames = { enabled = "all" } },
+        foldingRange = { enabled = false },
+        selectionRange = { enabled = false },
+        inlayHints = { parameterNames = { enabled = "literals" } },
         referencesCodeLens = { enabled = false }, -- 引用计数
         implementationCodeLens = "none",
         eclipse = { downloadSources = false },
@@ -211,9 +228,11 @@ M.jdtls_config = function(opts)
           maven = { enabled = true },
           exclusions = {
             "**/.git/**",
+            "**/.gradle/**",
             "**/.idea/**",
             "**/.settings/**",
             "**/.metadata/**",
+            "**/build/**",
             "**/target/**",
             "**/node_modules/**",
             "**/archetype-resources/**",
@@ -230,6 +249,9 @@ M.jdtls_config = function(opts)
           },
         },
         completion = {
+          maxResults = 50,
+          guessMethodArguments = "off",
+          chain = { enabled = false },
           favoriteStaticMembers = {
             "org.junit.Assert.*",
             "org.junit.Assume.*",

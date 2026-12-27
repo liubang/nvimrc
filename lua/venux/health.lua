@@ -211,6 +211,39 @@ M.check = function()
       severity = "warn",
     },
   })
+
+  -- ── Java tooling (nvim-jdtls / Lombok / Spring Boot) ──────────────
+  health.start("Checking Java tooling")
+  local ok_java, jutils = pcall(require, "plugins.java.utils")
+  if ok_java then
+    local jdtls_home = jutils.jdtls_home()
+    if jdtls_home then
+      health.ok("jdtls home: " .. jdtls_home)
+    else
+      health.warn("jdtls package not found; install via :MasonInstall jdtls or set JDTLS_HOME")
+    end
+
+    local lombok = jutils.lombok_jar(jdtls_home)
+    if lombok then
+      health.ok("lombok.jar: " .. lombok)
+    else
+      health.warn("lombok.jar not found; install jdtls via Mason or set LOMBOK_JAR")
+    end
+
+    local decompilers = jutils.decompiler_jars()
+    if #decompilers > 0 then
+      health.ok(("vscode-java-decompiler: %d jars"):format(#decompilers))
+    else
+      health.warn("vscode-java-decompiler not found; install via :MasonInstall vscode-java-decompiler")
+    end
+
+    local sb_ls = jutils.spring_boot_ls_path()
+    if sb_ls then
+      health.ok("spring-boot-tools: " .. sb_ls)
+    else
+      health.warn("spring-boot-tools not found; install via :MasonInstall vscode-spring-boot-tools")
+    end
+  end
 end
 
 return M

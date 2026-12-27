@@ -282,8 +282,9 @@ describe("jdtls regressions", function()
     }
   end
 
-  it("uses current jdtls keys", function()
-    local java = java_config.jdtls_config().settings.java
+  it("uses current jdtls keys and performance tuning", function()
+    local cfg = java_config.jdtls_config()
+    local java = cfg.settings.java
 
     assert.is_true(java.codeGeneration.hashCodeEquals.useInstanceof)
     assert.is_nil(java.codeGeneration.hashCodeEquals.useInstanceOf)
@@ -292,6 +293,60 @@ describe("jdtls regressions", function()
     assert.is_nil(java.codeLens)
     assert.is_nil(java.semanticHighlighting)
     assert.are.equal("fernflowerContentProvider", java.contentProvider.preferred)
+
+    -- Performance & large-codebase safeguards
+    assert.are.equal(150, cfg.flags.debounce_text_changes)
+    assert.is_true(cfg.flags.allow_incremental_sync)
+    assert.is_false(cfg.capabilities.workspace.didChangeWatchedFiles.dynamicRegistration)
+    assert.are.equal(50, java.completion.maxResults)
+    assert.are.equal("off", java.completion.guessMethodArguments)
+    assert.is_false(java.completion.chain.enabled)
+    assert.is_false(java.foldingRange.enabled)
+    assert.is_false(java.selectionRange.enabled)
+    assert.is_true(vim.tbl_contains(java.import.exclusions, "**/build/**"))
+    assert.is_true(vim.tbl_contains(java.import.exclusions, "**/.gradle/**"))
+  end)
+
+  it("configures read-only cascaded OSGi area and adaptive Xmx for jdtls", function()
+    local prev_xmx = vim.env.JDTLS_XMX
+    vim.env.JDTLS_XMX = "8g"
+    local orig_home = jutils.jdtls_home
+    local orig_launcher = jutils.jdtls_launcher
+    local orig_cfg_dir = jutils.jdtls_config_dir
+    local orig_lombok = jutils.lombok_jar
+    jutils.jdtls_home = function()
+      return "/opt/jdtls"
+    end
+    jutils.jdtls_launcher = function()
+      return "/opt/jdtls/plugins/org.eclipse.equinox.launcher_1.0.jar"
+    end
+    jutils.jdtls_config_dir = function()
+      return "/opt/jdtls/config_mac_arm"
+    end
+    jutils.lombok_jar = function()
+      return "/opt/jdtls/lombok.jar"
+    end
+
+    local ok, err = pcall(function()
+      local cmd = java_config.jdtls_config({ root_dir = "/tmp/demo" }).cmd
+      assert.is_true(vim.tbl_contains(cmd, "-Dosgi.sharedConfiguration.area=/opt/jdtls/config_mac_arm"))
+      assert.is_true(vim.tbl_contains(cmd, "-Dosgi.sharedConfiguration.area.readOnly=true"))
+      assert.is_true(vim.tbl_contains(cmd, "-Dosgi.configuration.cascaded=true"))
+      assert.is_true(vim.tbl_contains(cmd, "-Xmx8g"))
+      assert.is_true(vim.tbl_contains(cmd, "-Dsun.zip.disableMemoryMapping=true"))
+      assert.is_true(vim.tbl_contains(cmd, "-javaagent:/opt/jdtls/lombok.jar"))
+      assert.is_true(vim.tbl_contains(cmd, jutils.jdtls_cache_config_dir()))
+      assert.is_false(vim.tbl_contains(cmd, "/opt/jdtls/config_mac_arm"))
+    end)
+
+    vim.env.JDTLS_XMX = prev_xmx
+    jutils.jdtls_home = orig_home
+    jutils.jdtls_launcher = orig_launcher
+    jutils.jdtls_config_dir = orig_cfg_dir
+    jutils.lombok_jar = orig_lombok
+    if not ok then
+      error(err, 0)
+    end
   end)
 
   it("resolves formatter settings per root before initialization without sharing state", function()
@@ -396,6 +451,12 @@ describe("jdtls regressions", function()
       ["test.value"] = function()
         return { ok = true }
       end,
+      ["test.false"] = function()
+        return false
+      end,
+      ["test.explicit_err"] = function()
+        return nil, vim.lsp.rpc_response_error(vim.lsp.protocol.ErrorCodes.InvalidParams, "bad arg")
+      end,
       ["test.client_override"] = function()
         return "global"
       end,
@@ -417,9 +478,9 @@ describe("jdtls regressions", function()
       local function invoke(command)
         -- Mirror vim.lsp.rpc: run the handler inside a resumable coroutine and
         -- read its return values once the coroutine finishes (after any yield).
-        local result, err, done
+        local res, rpc_err, done
         local co = coroutine.create(function()
-          result, err = handler(nil, { command = command, arguments = {} }, { client_id = 1 })
+          res, rpc_err = handler(nil, { command = command, arguments = {} }, { client_id = 1 })
           done = true
         end)
         assert.is_true(coroutine.resume(co))
@@ -427,7 +488,7 @@ describe("jdtls regressions", function()
           return done == true
         end, 10)
         assert.is_true(done)
-        return result, err
+        return res, rpc_err
       end
 
       local void_result, void_err = invoke("test.void")
@@ -441,6 +502,18 @@ describe("jdtls regressions", function()
       local value_result, value_err = invoke("test.value")
       assert.are.same({ ok = true }, value_result)
       assert.is_nil(value_err)
+
+      local false_result, false_err = invoke("test.false")
+      assert.is_false(false_result)
+      assert.is_nil(false_err)
+
+      local explicit_result, explicit_err = invoke("test.explicit_err")
+      assert.is_nil(explicit_result)
+      assert.are.equal(vim.lsp.protocol.ErrorCodes.InvalidParams, explicit_err.code)
+
+      local nil_cmd_result, nil_cmd_err = invoke(nil)
+      assert.is_nil(nil_cmd_result)
+      assert.are.equal(vim.lsp.protocol.ErrorCodes.MethodNotFound, nil_cmd_err.code)
 
       local override_result, override_err = invoke("test.client_override")
       assert.are.equal("client", override_result)
