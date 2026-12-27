@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        neovim: [v0.12.6, nightly]
+        neovim: [v0.13.0, nightly]
     continue-on-error: ${{ matrix.neovim == 'nightly' }}
     needs: stylua
     runs-on: ubuntu-latest
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: rhysd/action-setup-vim@v1
         with:
-          version: v0.12.6
+          version: v0.13.0
           neovim: true
       - name: Install plugins and start the full configuration
         env:
@@ -108,7 +108,7 @@ jobs:
         uses: kdheepak/panvimdoc@1f9433df889d4ab3daa5ea52c7069cb489ad47d6
         with:
           vimdoc: nvimrc
-          version: "Neovim >= 0.12.0"
+          version: "Neovim >= 0.13.0"
           demojify: true
           treesitter: true
       - name: Push changes

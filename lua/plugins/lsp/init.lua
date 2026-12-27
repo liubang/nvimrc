@@ -15,10 +15,51 @@
 -- Authors: liubang (it.liubang@gmail.com)
 
 return {
-  { "mason-org/mason-lspconfig.nvim" },
+  {
+    "mason-org/mason-lspconfig.nvim",
+    cmd = {
+      "Mason",
+      "MasonUpdate",
+      "MasonInstall",
+      "MasonUninstall",
+      "MasonUninstallAll",
+      "MasonLog",
+      "LspInstall",
+      "LspUninstall",
+    },
+    dependencies = { "mason-org/mason.nvim" },
+    opts = {
+      automatic_enable = false,
+      ensure_installed = {
+        "clangd",
+        "gopls",
+        "lua_ls",
+        "basedpyright",
+        "ruff",
+        "jsonls",
+        "yamlls",
+        "vtsls",
+        "eslint",
+        "bashls",
+        "texlab",
+        "tombi",
+        "neocmake",
+        "protols",
+        "docker_language_server",
+        "jdtls",
+      },
+    },
+  },
   {
     "mason-org/mason.nvim",
-    cmd = { "Mason", "MasonUpdate" },
+    init = function()
+      local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
+      local sep = vim.fn.has("win32") == 1 and ";" or ":"
+      local path = vim.env.PATH or ""
+      if not vim.tbl_contains(vim.split(path, sep, { plain = true }), mason_bin) then
+        vim.env.PATH = path == "" and mason_bin or (mason_bin .. sep .. path)
+      end
+    end,
     opts = {
       registries = {
         "github:mason-org/mason-registry",
@@ -47,36 +88,7 @@ return {
   {
     "neovim/nvim-lspconfig",
     event = { "BufReadPre", "BufNewFile" },
-    dependencies = {
-      "mason-org/mason.nvim",
-      "mason-org/mason-lspconfig.nvim",
-    },
     config = function()
-      require("mason-lspconfig").setup({
-        automatic_enable = false,
-        ensure_installed = {
-          "clangd",
-          "gopls",
-          "lua_ls",
-          "basedpyright",
-          "ruff",
-          "jsonls",
-          "yamlls",
-          "vtsls",
-          "eslint",
-          "bashls",
-          "texlab",
-          "tombi",
-          "neocmake",
-          "protols",
-          "docker_language_server",
-          "jdtls",
-        },
-      })
-      -- It's important that you set up the plugins in the following order:
-      -- 1. mason.nvim
-      -- 2. mason-lspconfig.nvim
-      -- Setup servers via lspconfig
       require("plugins.lsp.config").setup()
       require("plugins.lsp.servers").setup()
     end,

@@ -16,7 +16,7 @@
 
 return {
   "lewis6991/gitsigns.nvim", -- {{{
-  event = { "BufReadPre", "BufNewFile" },
+  event = { "BufReadPost", "BufNewFile" },
   cmd = "Gitsigns",
   opts = {
     -- stylua: ignore

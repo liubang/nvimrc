@@ -16,15 +16,12 @@
 
 return {
   "gregorias/coerce.nvim",
-  version = "5.*",
-  dependencies = {
-    "gregorias/coop.nvim",
-  },
+  version = "7.*",
   keys = {
-    { "cr", "<Plug>(coerce-normal)", mode = "n", remap = true, desc = "Coerce word" },
-    { "co", "<Plug>(coerce-normal-no-lsp)", mode = "n", remap = true, desc = "Coerce word (no LSP)" },
-    { "gC", "<Plug>(coerce-motion)", mode = "n", remap = true, desc = "Coerce motion" },
-    { "gC", "<Plug>(coerce-visual)", mode = "x", remap = true, desc = "Coerce selection" },
+    { "cr", mode = "n", desc = "Coerce word" },
+    { "co", mode = "n", desc = "Coerce word (no LSP)" },
+    { "gC", mode = "n", desc = "Coerce motion" },
+    { "gC", mode = "x", desc = "Coerce selection" },
   },
   opts = {},
 }

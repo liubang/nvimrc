@@ -2,7 +2,7 @@
 
 <div align="center"><p>
     <a href="https://github.com/neovim/neovim">
-        <img src="https://img.shields.io/badge/Neovim-0.12.6-blueviolet.svg?style=flat-square&logo=Neovim&color=90E59A&logoColor=white" alt="Neovim"/>
+        <img src="https://img.shields.io/badge/Neovim-0.13.0-blueviolet.svg?style=flat-square&logo=Neovim&color=90E59A&logoColor=white" alt="Neovim"/>
     </a>
     <a href="https://github.com/liubang/nvimrc/actions">
         <img src="https://img.shields.io/github/actions/workflow/status/liubang/nvimrc/ci.yml?style=flat-square&branch=main" alt="Build" />
@@ -49,7 +49,7 @@ Startup time is typically in the **30–50 ms** range on a modern machine after 
 
 Required:
 
-- Neovim >= **0.12.0** with **LuaJIT**
+- Neovim >= **0.13.0** with **LuaJIT**
 - Git >= **2.19.0** for partial clone support
 - A [Nerd Font](https://www.nerdfonts.com/)
 
@@ -236,7 +236,6 @@ Buffer-local LSP mappings are installed after a language server attaches:
 - [blink.lib](https://github.com/saghen/blink.lib)
 - [coerce.nvim](https://github.com/gregorias/coerce.nvim)
 - [conform.nvim](https://github.com/stevearc/conform.nvim)
-- [coop.nvim](https://github.com/gregorias/coop.nvim)
 - [everforest](https://github.com/sainnhe/everforest)
 - [fidget.nvim](https://github.com/j-hui/fidget.nvim)
 - [flash.nvim](https://github.com/folke/flash.nvim)

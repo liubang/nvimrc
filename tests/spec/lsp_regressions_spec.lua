@@ -77,6 +77,12 @@ describe("LSP defaults regressions", function()
     defaults.setup()
     local autocmds = vim.api.nvim_get_autocmds({ group = "VenuxLspAttach", event = "LspAttach" })
     assert.are.same(1, #autocmds)
+    assert.are.same({
+      flags = {
+        debounce_text_changes = 150,
+        allow_incremental_sync = true,
+      },
+    }, captured_configs["*"])
 
     defaults.enable("without_callbacks")
     assert.is_true(enabled_servers.without_callbacks)

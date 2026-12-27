@@ -38,12 +38,23 @@ describe("plugin regressions", function()
     assert.is_true(vim.tbl_contains(blink.opts.sources.per_filetype.lua, "lazydev"))
 
     local coerce = load_spec("lua/plugins/coerce.lua")
-    assert.are.same("5.*", coerce.version)
+    assert.are.same("7.*", coerce.version)
+    assert.is_nil(coerce.dependencies)
     for _, key in ipairs(coerce.keys) do
       assert.are_not.same("gs", key[1])
       assert.is_nil(key[1]:match("^gc"))
-      assert.is_true(key.remap)
     end
+
+    local conform = load_spec("lua/plugins/conform.lua")
+    assert.are.same({ "BufWritePre" }, conform.event)
+    assert.are.same({ "ConformInfo" }, conform.cmd)
+
+    local lint = load_spec("lua/plugins/lint.lua")
+    assert.is_nil(lint.event)
+    assert.are.same({ "bzl", "yaml" }, lint.ft)
+
+    local gitsigns = load_spec("lua/plugins/gitsigns-nvim.lua")
+    assert.are.same({ "BufReadPost", "BufNewFile" }, gitsigns.event)
 
     local matchup = load_spec("lua/plugins/vim-matchup.lua")
     assert.is_function(matchup.init)
@@ -266,20 +277,13 @@ describe("plugin regressions", function()
   it("uses the standard Mason registry and installs jdtls for nvim-jdtls", function()
     local lsp = load_spec("lua/plugins/lsp/init.lua")
     local mason = find_plugin(lsp, "mason-org/mason.nvim")
-    assert.are.same({ "github:mason-org/mason-registry" }, mason.opts.registries)
+    local mason_lspconfig = find_plugin(lsp, "mason-org/mason-lspconfig.nvim")
+    local lspconfig = find_plugin(lsp, "neovim/nvim-lspconfig")
 
-    local setup_opts
-    with_modules({
-      ["mason-lspconfig"] = {
-        setup = function(opts)
-          setup_opts = opts
-        end,
-      },
-      ["plugins.lsp.config"] = { setup = function() end },
-      ["plugins.lsp.servers"] = { setup = function() end },
-    }, function()
-      find_plugin(lsp, "neovim/nvim-lspconfig").config()
-    end)
+    assert.are.same({ "github:mason-org/mason-registry" }, mason.opts.registries)
+    assert.is_function(mason.init)
+    assert.is_nil(lspconfig.dependencies)
+    assert.is_false(mason_lspconfig.opts.automatic_enable)
     assert.are.same({
       "clangd",
       "gopls",
@@ -297,7 +301,7 @@ describe("plugin regressions", function()
       "protols",
       "docker_language_server",
       "jdtls",
-    }, setup_opts.ensure_installed)
+    }, mason_lspconfig.opts.ensure_installed)
   end)
 
   it("starts LemMinX exclusively from its uber jar", function()

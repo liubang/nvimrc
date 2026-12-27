@@ -14,7 +14,7 @@
 
 # Authors: liubang (it.liubang@gmail.com)
 
-ARG NVIM_VERSION=0.12.6
+ARG NVIM_VERSION=0.13.0
 
 FROM --platform=$TARGETPLATFORM ubuntu:24.04 AS neovim
 ARG TARGETARCH
@@ -23,8 +23,8 @@ ARG NVIM_VERSION
 RUN apt-get update && \
     apt-get install --no-install-recommends -y ca-certificates curl && \
     case "$TARGETARCH" in \
-      amd64) nvim_arch=x86_64; checksum=474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87 ;; \
-      arm64) nvim_arch=arm64; checksum=8f1f64a0bdb97247034038c3823c6cbad5bdf9ecd5751b85494b71c3ee04c815 ;; \
+      amd64) nvim_arch=x86_64; checksum=c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0 ;; \
+      arm64) nvim_arch=arm64; checksum=2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8 ;; \
       *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac && \
     curl -fsSL "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-${nvim_arch}.tar.gz" -o /tmp/nvim.tar.gz && \

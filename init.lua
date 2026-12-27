@@ -14,8 +14,8 @@
 
 -- Authors: liubang (it.liubang@gmail.com)
 
-if vim.fn.has("nvim-0.12") == 0 then
-  error("This Neovim configuration requires Neovim 0.12 or newer", 0)
+if vim.fn.has("nvim-0.13") == 0 then
+  error("This Neovim configuration requires Neovim 0.13 or newer", 0)
 end
 
 vim.loader.enable()

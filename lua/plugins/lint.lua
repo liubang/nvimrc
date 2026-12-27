@@ -17,23 +17,34 @@
 
 return {
   "mfussenegger/nvim-lint",
-  event = { "BufReadPre", "BufNewFile" },
+  ft = { "bzl", "yaml" },
   config = function()
-    require("lint").linters_by_ft = {
+    local lint = require("lint")
+    lint.linters_by_ft = {
       bzl = { "buildifier" },
       yaml = { "actionlint" },
     }
+
+    local function lint_buffer(buf)
+      local ft = vim.bo[buf].filetype
+      if ft == "yaml" then
+        local path = vim.fs.normalize(vim.api.nvim_buf_get_name(buf))
+        if not path:find("/.github/workflows/", 1, true) then
+          return
+        end
+      elseif ft ~= "bzl" then
+        return
+      end
+      lint.try_lint()
+    end
+
     vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost" }, {
       group = vim.api.nvim_create_augroup("NvimLint", { clear = true }),
       callback = function(event)
-        if vim.bo[event.buf].filetype == "yaml" then
-          local path = vim.fs.normalize(vim.api.nvim_buf_get_name(event.buf))
-          if not path:find("/.github/workflows/", 1, true) then
-            return
-          end
-        end
-        require("lint").try_lint()
+        lint_buffer(event.buf)
       end,
     })
+
+    lint_buffer(vim.api.nvim_get_current_buf())
   end,
 }

@@ -105,6 +105,13 @@ function M.setup()
   end
   configured = true
 
+  vim.lsp.config("*", {
+    flags = {
+      debounce_text_changes = 150,
+      allow_incremental_sync = true,
+    },
+  })
+
   vim.api.nvim_create_autocmd("LspAttach", {
     group = vim.api.nvim_create_augroup("VenuxLspAttach", { clear = true }),
     callback = function(args)
