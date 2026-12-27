@@ -22,7 +22,9 @@ return {
     { "<C-t>", "<CMD>ToggleTerm<CR>", desc = "Toggle terminal" },
   },
   opts = {
-    size = math.floor(vim.o.lines * 0.55),
+    size = function()
+      return math.floor(vim.o.lines * 0.55)
+    end,
     direction = "horizontal",
     start_in_insert = true,
     insert_mappings = true,
@@ -33,7 +35,7 @@ return {
     on_open = function(term)
       if term.bufnr and vim.api.nvim_buf_is_valid(term.bufnr) then
         vim.keymap.set("t", "<C-t>", "<C-\\><C-N>:ToggleTerm<CR>", {
-          buffer = term.bufnr,
+          buf = term.bufnr,
           desc = "Toggle terminal",
         })
       end

@@ -138,12 +138,6 @@ M.check = function()
       severity = "warn",
     },
     {
-      bin = "gofumpt",
-      name = "gofumpt",
-      advice = "Run `go install mvdan.cc/gofumpt@latest`",
-      severity = "warn",
-    },
-    {
       bin = "shfmt",
       name = "shfmt",
       advice = "Refer to https://github.com/mvdan/sh#shfmt",
