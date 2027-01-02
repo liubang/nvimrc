@@ -3,7 +3,10 @@ describe("treesitter regressions", function()
   local original_buffer
   local original_foldexpr
   local original_foldmethod
+  local original_get_lang
+  local original_query_get
   local original_select
+  local original_start
 
   local function new_buffer(lines)
     local buf = vim.api.nvim_create_buf(true, true)
@@ -29,13 +32,19 @@ describe("treesitter regressions", function()
     original_buffer = vim.api.nvim_get_current_buf()
     original_foldmethod = vim.wo.foldmethod
     original_foldexpr = vim.wo.foldexpr
+    original_get_lang = vim.treesitter.language.get_lang
+    original_query_get = vim.treesitter.query.get
     original_select = vim.treesitter.select
+    original_start = vim.treesitter.start
     vim.g.mapleader = " "
     require("venux.treesitter").setup()
   end)
 
   after_each(function()
+    vim.treesitter.language.get_lang = original_get_lang
+    vim.treesitter.query.get = original_query_get
     vim.treesitter.select = original_select
+    vim.treesitter.start = original_start
     if vim.api.nvim_buf_is_valid(original_buffer) then
       vim.api.nvim_set_current_buf(original_buffer)
     end
@@ -119,6 +128,50 @@ describe("treesitter regressions", function()
     }, calls)
   end)
 
+  it("starts treesitter highlighting only when a valid highlights query exists", function()
+    local started = {}
+    local queries = {
+      bash = { valid = true },
+      broken = function()
+        error("query error")
+      end,
+    }
+
+    vim.treesitter.language.get_lang = function(ft)
+      if ft == "unknownft" then
+        return nil
+      end
+      return ft
+    end
+    vim.treesitter.query.get = function(lang, name)
+      assert.are.same("highlights", name)
+      local entry = queries[lang]
+      if type(entry) == "function" then
+        return entry()
+      end
+      return entry
+    end
+    vim.treesitter.start = function(buf, lang)
+      table.insert(started, { buf = buf, lang = lang })
+    end
+
+    local bash_buf = new_buffer({ "#!/usr/bin/env bash", "echo hi" })
+    vim.bo[bash_buf].filetype = "bash"
+
+    local missing_buf = new_buffer({ "plain text" })
+    vim.bo[missing_buf].filetype = "missing"
+
+    local broken_buf = new_buffer({ "broken" })
+    vim.bo[broken_buf].filetype = "broken"
+
+    local unknown_buf = new_buffer({ "unknown" })
+    vim.bo[unknown_buf].filetype = "unknownft"
+
+    assert.are.same({
+      { buf = bash_buf, lang = "bash" },
+    }, started)
+  end)
+
   it("uses official nvim-treesitter main branch with explicit parser list", function()
     local spec = dofile(vim.fn.getcwd() .. "/lua/plugins/treesitter.lua")
 
@@ -127,6 +180,8 @@ describe("treesitter regressions", function()
     assert.is_false(spec.lazy)
     assert.are.same(":TSUpdate", spec.build)
     assert.are.same({
+      "bash",
+      "zsh",
       "go",
       "rust",
       "python",
