@@ -1,5 +1,5 @@
 *nvimrc.txt*
-                         For Neovim >= 0.13.0    Last change: 2026 December 27
+                          For Neovim >= 0.13.0    Last change: 2027 January 02
 
 ==============================================================================
 Table of Contents                                   *nvimrc-table-of-contents*
