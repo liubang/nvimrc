@@ -1,5 +1,53 @@
 # Changelog
 
+## [3.19.0](https://github.com/liubang/nvimrc/compare/v3.18.0...v3.19.0) (2027-01-02)
+
+
+### Features
+
+* add KeyFinder — fuzzy-searchable command palette for keymaps and commands ([45b46d9](https://github.com/liubang/nvimrc/commit/45b46d960ab852a0b76cc1543a1a9bebbfca4413))
+* **core:** add accelerated j/k movement ([d778094](https://github.com/liubang/nvimrc/commit/d778094714cfad2b2436a960bdfde9790526e458))
+* **java:** optimize Spring Boot detection, runtimes, test keymap, and JDWP args ([2effaea](https://github.com/liubang/nvimrc/commit/2effaea7d13c900bf246d9407d522615df63f7c4))
+* **lsp:** add rust-analyzer support ([de13d37](https://github.com/liubang/nvimrc/commit/de13d375e6edead0e5186878e82d879dd3ff8362))
+* **lsp:** improve server coverage and safeguards ([0da117e](https://github.com/liubang/nvimrc/commit/0da117e5ca840a84906d4e4e6b0bbca8ad22c812))
+* replace peek.nvim with folio.nvim ([38d4edb](https://github.com/liubang/nvimrc/commit/38d4edb66969eccefde83ee72414e75b95cd6ad6))
+* **snacks:** add keymaps picker and git blame, soften blink.cmp rust fallback ([75d90bf](https://github.com/liubang/nvimrc/commit/75d90bfd3fdee72635d1ebbe3078f8aa70a30033))
+* **snips:** add clang-format, stylua, clang-tidy, C++ attribute snippets ([97175ca](https://github.com/liubang/nvimrc/commit/97175cad0854f933e7d27e326bb24dd575c1a12b))
+* **syntax:** add Ragel support ([334691a](https://github.com/liubang/nvimrc/commit/334691a1b8f1e02d929ea5007b103fc14a0684f0))
+* **tla:** replace tla.nvim plugin with built-in TLA+ utilities ([f39664e](https://github.com/liubang/nvimrc/commit/f39664ebae5e89c062f1e833fff11b9cbf0e04a6))
+* **ui:** add minimal toggleterm winbar, tabbed switching, and fix mini.pairs CR race ([a2dbae4](https://github.com/liubang/nvimrc/commit/a2dbae4f632554601c409cd5c93fe7d513c57984))
+* **ux:** refine terminal exit, LaTeX workflow, visual code actions, and cleanup ([d093fa8](https://github.com/liubang/nvimrc/commit/d093fa8c0deba86c31b685c96abc947d101f3354))
+* **venux:** change floating window border default from single to rounded ([f27b975](https://github.com/liubang/nvimrc/commit/f27b9750d375629362e9cbf470520f3bde68c087))
+
+
+### Bug Fixes
+
+* apply config review fixes and remove unused lemminx jars ([d6c5343](https://github.com/liubang/nvimrc/commit/d6c534386e740e6a45fde44d7fc16b43664c2d83))
+* **autocmd:** replace deprecated vim.hl.on_yank with vim.hl.hl_op ([c987650](https://github.com/liubang/nvimrc/commit/c987650d989f5f8e6e36eba7dcae95b5832284ee))
+* **ci:** build runtime image from official Neovim release ([0d5dc4e](https://github.com/liubang/nvimrc/commit/0d5dc4e427aaf4eabf38ecab2e4e2c50975d4529))
+* **ci:** harden release and reproducibility checks ([14e13dc](https://github.com/liubang/nvimrc/commit/14e13dcebced1b09ca7ef1963c77aaced44c67d7))
+* **ci:** remap JavaTestRunCurrentClass to &lt;leader&gt;jC and sync README keymaps ([0f429f7](https://github.com/liubang/nvimrc/commit/0f429f7bae5ca562326d13d4beda77dd290b2ff5))
+* **ci:** sync README plugin list and restore folio.nvim lockfile entry ([96cd17c](https://github.com/liubang/nvimrc/commit/96cd17c2cbdff93b4f2170b49862cfcd54334b06))
+* harden editor configuration ([8e440cb](https://github.com/liubang/nvimrc/commit/8e440cbb926973a19a38375cc91c7aee1c5e1db1))
+* **java:** fall back to mise when JAVA_25_HOME is stale ([61abd34](https://github.com/liubang/nvimrc/commit/61abd34f5f38d1d62dc74dfc6009a79e9469c09a))
+* **java:** pin jdtls to JAVA_25_HOME via jdk.path ([fe9e5ff](https://github.com/liubang/nvimrc/commit/fe9e5ff9b48dfe2fa68fff389b16bfe7acc70f30))
+* **java:** return vim.NIL for void executeClientCommand on jdtls ([a0955c4](https://github.com/liubang/nvimrc/commit/a0955c4c5a58aaf8436e78b03e82c0acd15c46f8))
+* **lsp:** replace deprecated Taplo with Tombi ([815d9d7](https://github.com/liubang/nvimrc/commit/815d9d793dba0a7cfe987687f801c5631f20d350))
+* **mini.files:** fallback to cwd when buffer has no valid file path ([e3559ab](https://github.com/liubang/nvimrc/commit/e3559ab7c49c798b5d388c73820a3cea8210008f))
+* modernize Neovim 0.12 configuration ([b4ff7b0](https://github.com/liubang/nvimrc/commit/b4ff7b08792b0f61aaad0e3382867dd56d707f98))
+* repair silent LSP failures and clean up dead config ([09c1868](https://github.com/liubang/nvimrc/commit/09c1868ac8d7762e110f780f91afaf6c2bd799f1))
+* resolve config audit issues and clean up legacy files ([ab9d115](https://github.com/liubang/nvimrc/commit/ab9d115efad5052836205f2f462bad668319fc4e))
+* **snacks:** correct off-by-one in tasks.ini command parsing ([019ec02](https://github.com/liubang/nvimrc/commit/019ec021d5219490a2aef1b88c89cbfa701c9f50))
+* **treesitter:** guard highlight startup on valid query and ensure bash/zsh parsers ([d98db97](https://github.com/liubang/nvimrc/commit/d98db97e48233f5f70ca395d6b9e151bb9adece8))
+
+
+### Performance Improvements
+
+* **java:** tune jdtls and spring-boot for large codebases ([abca5c7](https://github.com/liubang/nvimrc/commit/abca5c70efb053a131274c1db009a1066ab328d6))
+* **lsp:** tune server configs, ruff/go formatting, and large-file guards ([bf2d467](https://github.com/liubang/nvimrc/commit/bf2d46735e757e145e3e44da5b48e2c60fb15ad7))
+* optimize lualine hot path, disable showmatch, and scope color highlights ([0c4449a](https://github.com/liubang/nvimrc/commit/0c4449ae93f63f0b1803f94cd17d81b823b50864))
+* tighten lazy-loading, add global LSP debounce, and upgrade to Neovim 0.13 ([a705dda](https://github.com/liubang/nvimrc/commit/a705ddad3c1cf8248b9943f4f311f19be9b69b88))
+
 ## [3.18.0](https://github.com/liubang/nvimrc/compare/v3.17.0...v3.18.0) (2026-06-14)
 
 
