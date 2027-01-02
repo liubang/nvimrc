@@ -90,7 +90,16 @@ local function setup_highlight_and_large_file()
         set_fold(buf)
         return
       end
-      pcall(vim.treesitter.start, buf)
+      -- Only start Treesitter highlighting when a valid highlights query exists;
+      -- otherwise keep Vim's built-in syntax highlighting instead of rendering uncolored text.
+      local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+      if not lang then
+        return
+      end
+      local ok_q, query = pcall(vim.treesitter.query.get, lang, "highlights")
+      if ok_q and query then
+        pcall(vim.treesitter.start, buf, lang)
+      end
     end,
   })
 end

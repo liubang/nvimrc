@@ -17,6 +17,8 @@
 -- Official nvim-treesitter (main branch for Neovim 0.12+).
 -- Manages parsers and queries; highlighting, folding, and selection use Neovim 0.12 built-ins.
 local ensure_installed = {
+  "bash",
+  "zsh",
   "go",
   "rust",
   "python",
