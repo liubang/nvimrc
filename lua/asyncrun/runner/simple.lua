@@ -17,13 +17,17 @@ function M.runner(opts)
     cwd = vim.fn.getcwd()
   end
 
+  local close_on_exit = is_true(opts.close)
   local ok, terminal = pcall(Terminal.new, Terminal, {
     cmd = opts.cmd,
     dir = cwd,
     direction = "horizontal",
     hidden = true,
-    close_on_exit = is_true(opts.close),
-    on_exit = function(_term, _job_id, exit_code, _event_name)
+    close_on_exit = close_on_exit,
+    on_exit = function(term, _job_id, exit_code, _event_name)
+      if not close_on_exit then
+        require("venux.utils.terminal").on_runner_exit(term)
+      end
       vim.g.asyncrun_code = exit_code
       vim.g.asyncrun_status = exit_code == 0 and "success" or "failure"
       if opts.post and opts.post ~= "" then

@@ -36,8 +36,8 @@ end
 
 function M.on_attach(_, bufnr)
   local bufopts = { noremap = true, silent = true, buf = bufnr }
-  local function map(lhs, rhs, desc)
-    vim.keymap.set("n", lhs, rhs, vim.tbl_extend("force", bufopts, { desc = desc }))
+  local function map(lhs, rhs, desc, mode)
+    vim.keymap.set(mode or "n", lhs, rhs, vim.tbl_extend("force", bufopts, { desc = desc }))
   end
 
   -- stylua: ignore start
@@ -51,7 +51,7 @@ function M.on_attach(_, bufnr)
   map("<Leader>gc", function() Snacks.picker.lsp_incoming_calls() end, "LSP incoming calls")
   map("<Leader>gC", function() Snacks.picker.lsp_outgoing_calls() end, "LSP outgoing calls")
   map("<Leader>rn", vim.lsp.buf.rename, "LSP rename")
-  map("<Leader>ca", vim.lsp.buf.code_action, "LSP code actions")
+  map("<Leader>ca", vim.lsp.buf.code_action, "LSP code actions", { "n", "x" })
   map("<Leader>ee", function() vim.diagnostic.open_float({ scope = "line" }) end, "Line diagnostics")
   map("<Leader>es", function() Snacks.picker.diagnostics_buffer() end, "Buffer diagnostics")
   map("<Leader>eS", function() Snacks.picker.diagnostics() end, "Workspace diagnostics")

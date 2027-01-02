@@ -119,7 +119,7 @@ vim.opt.fillchars = { -- {{{
   foldclose = "▸",
 } -- }}}
 vim.opt.synmaxcol = 2500
-vim.opt.formatoptions = "jcroqlnt" -- tcqj
+vim.opt.formatoptions = "jcroqln"
 vim.opt.grepprg = "rg --vimgrep"
 vim.opt.textwidth = 100
 vim.opt.colorcolumn = { "+0" }

@@ -129,7 +129,7 @@ Buffer-local LSP mappings are installed after a language server attaches:
 | `<Leader>gc` | Incoming calls        |
 | `<Leader>gC` | Outgoing calls        |
 | `<Leader>rn` | Rename symbol         |
-| `<Leader>ca` | Code actions          |
+| `<Leader>ca` | Code actions (Normal & Visual) |
 | `<Leader>ee` | Line diagnostics      |
 | `<Leader>es` | Buffer diagnostics    |
 | `<Leader>eS` | Workspace diagnostics |
@@ -166,6 +166,7 @@ Buffer-local LSP mappings are installed after a language server attaches:
 | ``<C-Down>`` | Decrease window height | **n** |
 | ``<C-Left>`` | Decrease window width | **n** |
 | ``<C-Right>`` | Increase window width | **n** |
+| ``<C-q>`` | Exit terminal mode | **t** |
 | ``<Leader>?`` | KeyFinder | **n** |
 | ``j`` | Accelerated j | **n**, **x** |
 | ``k`` | Accelerated k | **n**, **x** |
@@ -268,7 +269,6 @@ Buffer-local LSP mappings are installed after a language server attaches:
 - [nvim-navic](https://github.com/SmiteshP/nvim-navic)
 - [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter)
 - [outline.nvim](https://github.com/hedyhli/outline.nvim)
-- [plenary.nvim](https://github.com/nvim-lua/plenary.nvim)
 - [schemastore.nvim](https://github.com/b0o/schemastore.nvim)
 - [snacks.nvim](https://github.com/folke/snacks.nvim)
 - [spring-boot.nvim](https://github.com/JavaHello/spring-boot.nvim)

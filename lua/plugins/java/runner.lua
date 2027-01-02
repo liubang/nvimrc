@@ -98,14 +98,7 @@ end
 ---@param cwd string
 local function run_in_toggleterm(cmd, cwd)
   vim.cmd("silent! wall")
-  local Terminal = require("toggleterm.terminal").Terminal
-  Terminal:new({
-    cmd = cmd,
-    dir = cwd,
-    direction = "horizontal",
-    hidden = true,
-    close_on_exit = false,
-  }):open()
+  require("venux.utils.terminal").run(cmd, cwd)
 end
 
 ---@param scope "method"|"class"|"all"

@@ -45,7 +45,9 @@ return {
           "-outdir=build",
           "%f",
         },
-        onSave = true,
+        -- VimTeX manages continuous latexmk builds into build/; keep texlab on-demand
+        -- (:LspTexlabBuild) to avoid concurrent latexmk races on the same build directory.
+        onSave = false,
         forwardSearchAfter = false,
       },
       auxDirectory = "build",

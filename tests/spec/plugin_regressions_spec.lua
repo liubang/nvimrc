@@ -87,9 +87,20 @@ describe("plugin regressions", function()
     local neogen = load_spec("lua/plugins/neogen.lua")
     assert.are.same("nvim", neogen.opts.snippet_engine)
 
+    local core_specs = load_spec("lua/plugins/core.lua")
+    for _, spec in ipairs(core_specs) do
+      assert.are_not.same("nvim-lua/plenary.nvim", spec[1])
+    end
+
     local vimtex = load_spec("lua/plugins/vimtex.lua")[1]
     assert.is_false(vimtex.lazy)
     assert.is_nil(vimtex.ft)
+    vimtex.init()
+    assert.are.same(0, vim.g.vimtex_matchparen_enabled)
+    assert.are.same(0, vim.g.vimtex_imaps_enabled)
+    assert.are.same({ _ = "-xelatex" }, vim.g.vimtex_compiler_latexmk_engines)
+    assert.are.same("build", vim.g.vimtex_compiler_latexmk.aux_dir)
+    assert.are.same("build", vim.g.vimtex_compiler_latexmk.out_dir)
 
     local toggleterm = load_spec("lua/plugins/toggleterm.lua")
     assert.are.same({ "ToggleTerm", "TermExec", "TermSelect" }, toggleterm.cmd)

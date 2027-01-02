@@ -3,6 +3,7 @@ describe("configuration modules", function()
     assert.is_table(require("snacks.bazel"))
     assert.is_table(require("snacks.tasks"))
     assert.is_table(require("venux.utils.fold"))
+    assert.is_table(require("venux.utils.terminal"))
     assert.is_table(require("venux.utils.util"))
   end)
 

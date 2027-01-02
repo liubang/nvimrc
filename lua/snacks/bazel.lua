@@ -31,14 +31,7 @@ local function get_bazel_root()
 end
 
 local function run_in_toggleterm(cmd, cwd)
-  local Terminal = require("toggleterm.terminal").Terminal
-  Terminal:new({
-    cmd = cmd,
-    dir = cwd,
-    direction = "horizontal",
-    hidden = true,
-    close_on_exit = false,
-  }):open()
+  require("venux.utils.terminal").run(cmd, cwd)
 end
 
 ---@param title string

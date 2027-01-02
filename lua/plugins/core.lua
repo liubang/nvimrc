@@ -16,7 +16,6 @@
 
 return {
   { "folke/lazy.nvim", version = "*" },
-  { "nvim-lua/plenary.nvim" },
   -- https://github.com/ArthurSonzogni/Diagon
   { "willchao612/vim-diagon", cmd = { "Diagon" } },
 }

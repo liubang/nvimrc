@@ -88,7 +88,7 @@ vim.keymap.set("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increa
 -- }}}
 
 -- terminal {{{
-vim.keymap.set("t", "<Esc>", vim.api.nvim_replace_termcodes("<C-\\><C-N>", true, true, true))
+vim.keymap.set("t", "<C-q>", [[<C-\><C-n>]], { desc = "Exit terminal mode" })
 -- }}}
 
 -- keyfinder {{{

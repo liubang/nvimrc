@@ -39,7 +39,7 @@ jobs:
           neovim: true
       - name: Install test dependencies
         run: |
-          plenary_sha="$(jq -r '.["plenary.nvim"].commit' lazy-lock.json)"
+          plenary_sha="74b06c6c75e4eeb3108ec01852001636d85a932b"
           git clone https://github.com/nvim-lua/plenary.nvim /tmp/plenary.nvim
           git -C /tmp/plenary.nvim checkout "$plenary_sha"
       - name: Run Tests

@@ -149,4 +149,59 @@ describe("asyncrun simple runner", function()
     assert.are.same("failure", status_at_stop)
     assert.are.same(1, stop_calls)
   end)
+
+  it("prepares an exited runner terminal for normal-mode inspection and q close", function()
+    local buf = vim.api.nvim_create_buf(false, true)
+    local original_buf = vim.api.nvim_get_current_buf()
+    local original_get_mode = vim.api.nvim_get_mode
+    local original_stopinsert = vim.cmd.stopinsert
+    local stopinsert_calls = 0
+    local closed = false
+
+    vim.api.nvim_set_current_buf(buf)
+    vim.api.nvim_get_mode = function()
+      return { mode = "t" }
+    end
+    vim.cmd.stopinsert = function()
+      stopinsert_calls = stopinsert_calls + 1
+    end
+
+    local ok, err = pcall(function()
+      require("asyncrun.runner.simple").runner({ cmd = "printf ok", cwd = "/tmp", silent = 0 })
+      calls.opts.on_exit({
+        bufnr = buf,
+        close = function()
+          closed = true
+        end,
+      }, 19, 0, "exit")
+
+      local ready = vim.wait(500, function()
+        local map = vim.api.nvim_buf_call(buf, function()
+          return vim.fn.maparg("q", "n", false, true)
+        end)
+        return map.buffer == 1 and map.desc == "Close runner terminal"
+      end)
+      assert.is_true(ready)
+      assert.are.same(1, stopinsert_calls)
+
+      local q_map = vim.api.nvim_buf_call(buf, function()
+        return vim.fn.maparg("q", "n", false, true)
+      end)
+      q_map.callback()
+      assert.is_true(closed)
+      assert.is_false(vim.api.nvim_buf_is_valid(buf))
+    end)
+
+    vim.api.nvim_get_mode = original_get_mode
+    vim.cmd.stopinsert = original_stopinsert
+    if vim.api.nvim_buf_is_valid(original_buf) then
+      vim.api.nvim_set_current_buf(original_buf)
+    end
+    if vim.api.nvim_buf_is_valid(buf) then
+      vim.api.nvim_buf_delete(buf, { force = true })
+    end
+    if not ok then
+      error(err)
+    end
+  end)
 end)
